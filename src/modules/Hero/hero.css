@@ -1,0 +1,129 @@
+@layer modules {
+  .hero {
+    /* Theming hooks */
+    --hero-accent: var(--rust); /* the big numeral (display size only: 3.7:1 is fine for large type) */
+    --hero-min-height: 100svh;
+
+    display: grid;
+    grid-template-columns: var(--grid-columns);
+    grid-template-rows: auto 1fr auto auto auto;
+    column-gap: var(--grid-gutter);
+    min-block-size: var(--hero-min-height);
+    padding-inline: var(--page-margin-start) var(--page-margin-end);
+    padding-block: max(var(--space-3), env(safe-area-inset-top)) var(--space-3);
+  }
+
+  .hero__kicker,
+  .hero__meta,
+  .hero__figure-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: var(--tt-meta);
+    line-height: var(--lh-meta);
+    color: var(--stone);
+  }
+
+  .hero__kicker {
+    grid-column: var(--col-opener);
+    grid-row: 1;
+  }
+
+  /* Big numeral as a graphic: sits in the open space above the name. */
+  .hero__figure {
+    grid-column: var(--col-opener);
+    grid-row: 2;
+    align-self: center;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+  }
+
+  .hero__numeral {
+    font-size: var(--fs-hero);
+    font-weight: var(--fw-hero);
+    letter-spacing: var(--tracking-hero);
+    line-height: 0.8;
+    color: var(--hero-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero__figure-label {
+    max-inline-size: 14ch;
+    padding-block-end: 0.35em;
+  }
+
+  /* The only <h1> on the page. min-content breaks it per word, so the glitch
+     slices (which duplicate data-text) wrap exactly like the name. */
+  .hero__name {
+    grid-column: var(--col-opener);
+    grid-row: 3;
+    inline-size: min-content;
+    max-inline-size: 100%;
+    font-size: var(--fs-hero);
+    font-weight: var(--fw-hero);
+    letter-spacing: var(--tracking-hero);
+    line-height: 0.88;
+    color: var(--cream);
+    text-wrap: wrap;
+  }
+
+  .hero__role {
+    grid-column: var(--col-body);
+    grid-row: 4;
+    margin-block-start: var(--space-3);
+    max-inline-size: 30ch;
+    font-size: var(--fs-h2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-h2);
+    line-height: var(--lh-heading);
+    color: var(--cream);
+    text-wrap: balance;
+  }
+
+  .hero__meta {
+    grid-column: var(--col-meta);
+    grid-row: 5;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-block-start: var(--space-3);
+  }
+
+  @media (max-width: 767.98px) {
+    .hero {
+      /* Keep the last line clear of the floating mobile rail toggle. */
+      padding-block-end: calc(var(--rail-size) + var(--space-3) + max(var(--rail-inset), env(safe-area-inset-bottom)));
+    }
+
+    /* The numeral is a graphic: on phones it can outsize the name. */
+    .hero__numeral {
+      font-size: clamp(var(--fs-hero), 30vw, 10rem);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding-block-end: var(--space-4);
+    }
+
+    /* Columns 6-9, right-aligned to the end of the reading column. Columns
+       10-12 carry the background glow, so no text (not even the caption) may
+       sit there. Narrow desktops wrap the caption under the numeral. */
+    .hero__figure {
+      grid-column: 6 / 10;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      column-gap: var(--space-2);
+      row-gap: var(--space-1);
+    }
+
+    .hero__meta {
+      grid-row: 4;
+      align-self: end;
+      padding-block-end: 0.3em;
+    }
+  }
+}

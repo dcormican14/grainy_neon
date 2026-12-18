@@ -1,0 +1,113 @@
+{
+  "_todo": "TODO(owner): location of the 2023 HP internship (left blank).",
+  "roles": [
+    {
+      "title": "Software applications engineer",
+      "org": "HP",
+      "location": "Spring, TX",
+      "start": "Feb 2024",
+      "end": "Present",
+      "summary": "Builds applications for HP Workforce Experience (WXP), HP's platform for managing and supporting a company's PCs.",
+      "highlights": [
+        "One of two software engineers on the nine-person team that built the proof of concept for WXP Beacon, an AI-powered desktop assistant that spots problems on an employee's PC, guides the fix and escalates to IT with its findings.",
+        "Built the on-device agent in C# and .NET that shares device information with the WXP back end and lets the cloud-based AI run scripts on the machine to diagnose and fix problems.",
+        "Built a full-stack web app to host the chat interface for the proof of concept, and recorded the demo shown to director-level leadership.",
+        "The proof of concept reached internal release in about three months and became a product: HP announced it at HP Amplify in December 2026 for release in January 2027."
+      ]
+    },
+    {
+      "title": "Software engineering intern",
+      "org": "HP",
+      "start": "Jun 2023",
+      "end": "Aug 2023",
+      "summary": "Built a UI on top of HP's existing on-device services that lets users change their data-usage consents."
+    },
+    {
+      "title": "Software developer intern",
+      "org": "Poly",
+      "start": "Jun 2022",
+      "end": "Jul 2022",
+      "summary": "Load testing and data automation for the Poly Lens device-management app.",
+      "location": "Westminster, CO",
+      "highlights": [
+        "Built load-testing infrastructure from scratch in Python and confirmed the Poly Lens app handled its target load.",
+        "After HP acquired Poly, automated a data-entry backlog with another intern in about two days, finishing several thousand entries that would have taken full-time staff several weeks."
+      ]
+    },
+    {
+      "title": "Undergraduate research fellow",
+      "org": "Colorado School of Mines",
+      "location": "Golden, CO",
+      "start": "Aug 2021",
+      "end": "Jun 2022",
+      "summary": "Mines Undergraduate Research Fellowship on a small team using neural networks to predict mineral deposits from drilling data.",
+      "highlights": [
+        "Made changes to the training code for the generative adversarial networks used to build the team's models."
+      ]
+    },
+    {
+      "title": "IT help desk intern",
+      "org": "Mountain Parks Electric",
+      "location": "Granby, CO",
+      "start": "Jun 2021",
+      "end": "Aug 2021",
+      "summary": "Supported staff and infrastructure at a rural electric cooperative.",
+      "highlights": [
+        "Wrote scripts to automate new-employee onboarding.",
+        "Managed user groups and Group Policy on Windows Server, maintained servers, and repaired and troubleshot staff computers."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.S. in Computer Science, emphasis in data science",
+      "school": "Colorado School of Mines",
+      "location": "Golden, CO",
+      "start": "Aug 2020",
+      "end": "Dec 2023",
+      "notes": [
+        "Coursework: machine learning, artificial intelligence, advanced software engineering, operating systems, database management, algorithms"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "group": "Languages",
+      "items": [
+        "C#",
+        "Python",
+        "JavaScript",
+        "TypeScript",
+        "SQL"
+      ]
+    },
+    {
+      "group": "Back end and data",
+      "items": [
+        ".NET",
+        "Node.js",
+        "MongoDB",
+        "SQL databases"
+      ]
+    },
+    {
+      "group": "Front end",
+      "items": [
+        "React",
+        "Next.js",
+        "CSS theming"
+      ]
+    },
+    {
+      "group": "DevOps and tools",
+      "items": [
+        "Docker",
+        "AWS",
+        "GitHub Actions",
+        "Vercel",
+        "Linux",
+        "Git"
+      ]
+    }
+  ]
+}

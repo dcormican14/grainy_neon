@@ -1,0 +1,195 @@
+@layer modules {
+  .project-list {
+    /* Theming hooks */
+    --project-list-accent: var(--teal-light); /* index numbers, hover state, link */
+    --project-list-ratio: 16 / 10;            /* reserved space for the wireframe art */
+
+    display: grid;
+    grid-template-columns: var(--grid-columns);
+    column-gap: var(--grid-gutter);
+    padding-inline: var(--page-margin-start) var(--page-margin-end);
+  }
+
+  .project-list__kicker,
+  .project-list__facts,
+  .project-list__index,
+  .project-list__stack,
+  .project-list__cta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: var(--tt-meta);
+    line-height: var(--lh-meta);
+    color: var(--stone);
+  }
+
+  .project-list__kicker {
+    grid-column: var(--col-opener);
+    margin-block-end: var(--space-2);
+  }
+
+  .project-list__title {
+    grid-column: var(--col-opener);
+    max-inline-size: 15ch;
+    margin-block-end: var(--space-4);
+    font-size: var(--fs-h1);
+    font-weight: var(--fw-h1);
+    letter-spacing: var(--tracking-h1);
+    line-height: var(--lh-display);
+    color: var(--cream);
+  }
+
+  .project-list__items {
+    grid-column: 1 / -1;
+    display: grid;
+    row-gap: var(--space-4);
+  }
+
+  /* Each item re-declares the same 12 columns, so it aligns with the opener. */
+  .project-list__item {
+    display: grid;
+    grid-template-columns: var(--grid-columns);
+    column-gap: var(--grid-gutter);
+    align-items: start;
+  }
+
+  .project-list__meta {
+    grid-column: var(--col-meta);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+    margin-block-end: var(--space-2);
+  }
+
+  .project-list__index {
+    color: var(--project-list-accent);
+  }
+
+  .project-list__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  /* Text stays in the reading column (columns 4-9 on desktop). Columns 10-12
+     carry the background glow, so only the opaque cover image may extend there. */
+  .project-list__text {
+    grid-column: var(--col-body);
+  }
+
+  .project-list__name {
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-h2);
+    letter-spacing: var(--tracking-h2);
+    line-height: var(--lh-heading);
+  }
+
+  .project-list__link {
+    position: relative;
+    color: var(--cream);
+    text-decoration: none;
+    transition: color 200ms var(--ease-signal);
+  }
+
+  .project-list__link:hover,
+  .project-list__link:focus-visible {
+    color: var(--project-list-accent);
+  }
+
+  .project-list__summary {
+    margin-block-start: var(--space-1);
+    max-inline-size: var(--measure);
+    color: var(--cream);
+  }
+
+  .project-list__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin-block-start: var(--space-2);
+  }
+
+  /* Cover art: a transparent wireframe (core/wireframe) in space reserved by
+     aspect-ratio. No box, no background: it sits directly on the page. */
+  .project-list__figure {
+    grid-column: var(--col-wide);
+    margin-block-start: var(--space-3);
+    aspect-ratio: var(--project-list-ratio);
+  }
+
+  /* Outcome, then the case-study link under it, both in the reading column. */
+  .project-list__more {
+    grid-column: var(--col-body);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    margin-block-start: var(--space-2);
+  }
+
+  .project-list__outcome {
+    max-inline-size: var(--measure);
+    color: var(--stone);
+    transition: color 300ms var(--ease-signal);
+  }
+
+  .project-list__cta {
+    color: var(--project-list-accent);
+    text-decoration-line: underline;
+    white-space: nowrap;
+  }
+
+  .project-list__arrow {
+    display: inline-block;
+    transition: transform 300ms var(--ease-signal);
+  }
+
+  /* Hover and focus reveal more: the outcome brightens, the cover leans in,
+     the arrow moves. Paired with a glitch burst on the title (project-list.ts). */
+  @media (hover: hover) {
+    .project-list__item:hover .project-list__outcome,
+    .project-list__item:focus-within .project-list__outcome {
+      color: var(--cream);
+    }
+
+    .project-list__item:hover .project-list__arrow,
+    .project-list__item:focus-within .project-list__arrow {
+      transform: translateX(0.35em);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-list__arrow,
+    .project-list__outcome {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .project-list__meta {
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-block-end: 0;
+      padding-block-start: 0.6em;
+    }
+
+    .project-list__index {
+      font-size: var(--fs-h2);
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1;
+    }
+
+    .project-list__facts {
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    /* Desktop: meta in the margin column next to the title. */
+    .project-list__meta {
+      grid-row: 1 / span 3;
+    }
+  }
+}

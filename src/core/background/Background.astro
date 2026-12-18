@@ -1,0 +1,36 @@
+---
+/**
+ * Background (core service): the fixed, full-page grainy neon background.
+ * Renders the CSS baseline (works without JS) and loads background.ts, which
+ * adds the WebGL2 canvas after first paint on capable tiers. See README.md.
+ *
+ * Render it once per page, directly inside <body> (not inside a transformed
+ * or `contain`ed ancestor). If it ends up rendered twice, background.ts keeps
+ * the first instance and removes the others.
+ */
+import './background.css';
+
+const COLORWAYS = [0, 1, 2, 3] as const;
+---
+
+<div class="background" data-core="background" aria-hidden="true">
+  <div class="background__fallback">
+    {
+      COLORWAYS.map((n) => (
+        <div class={`background__layer background__layer--${n}`}>
+          <span class="background__glow background__glow--right" />
+          <span class="background__glow background__glow--left" />
+        </div>
+      ))
+    }
+    <div class="background__grain"></div>
+  </div>
+  <div class="background__probe">
+    <span class="background__probe-meta"></span>
+    <span class="background__probe-body"></span>
+  </div>
+</div>
+
+<script>
+  import './background';
+</script>

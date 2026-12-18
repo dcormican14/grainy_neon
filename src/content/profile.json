@@ -1,0 +1,16 @@
+{
+  "_todo": "TODO(owner): create a Formspree form for contact@dylancormican.com and paste its endpoint (https://formspree.io/f/<id>) into formEndpoint; until then the form falls back to mailto.",
+  "name": "Dylan Cormican",
+  "role": "Software engineer pulling the creative into the logical world of engineering.",
+  "location": "Spring, TX",
+  "bio": [
+    "I'm a software engineer at HP, where I work on HP Workforce Experience (WXP). I'm at my best taking an idea from a rough proof of concept all the way to production, and I work hardest when I own the outcome and can put everything into it.",
+    "The clearest example so far is WXP Beacon, an AI-powered assistant that spots problems on an employee's PC, walks them through a fix and hands IT a ticket with its findings when it can't. As one of two software engineers on a team of nine, I built the device side of the proof of concept, and it grew into a product that a much larger HP team is now taking to customers. Day to day I work in C#, Python and JavaScript, and ship in Docker containers.",
+    "Away from the keyboard I design and build board games, go backpacking, travel when I can and play the occasional video game."
+  ],
+  "email": "contact@dylancormican.com",
+  "github": "https://github.com/dcormican14",
+  "linkedin": "https://www.linkedin.com/in/dylan-cormican-137b341b6/",
+  "formEndpoint": "",
+  "availability": "Software applications engineer at HP"
+}

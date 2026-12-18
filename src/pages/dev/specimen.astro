@@ -1,0 +1,456 @@
+---
+/**
+ * /dev/specimen: design-system specimen (noindex, never linked from the site).
+ * Shows every color token with its WCAG contrast on --ink, the type scale,
+ * the spacing scale and the 12-column grid placement tokens.
+ *
+ * Color values are read from tokens.css itself (?raw), so this page can't
+ * drift from the tokens.
+ */
+import DocumentLayout from '../../layouts/DocumentLayout.astro';
+import tokensCss from '../../styles/tokens.css?raw';
+
+type Swatch = {
+  token: string;
+  hex: string;
+  role: string;
+  /** Ratio from the architecture doc's palette table (null = n/a there). */
+  docRatio: number | null;
+  shaderOnly?: boolean;
+};
+
+const SWATCHES: Omit<Swatch, 'hex'>[] = [
+  { token: '--ink', role: 'Page field, html/body, Safari bars', docRatio: null },
+  { token: '--cream', role: 'Primary text, headings', docRatio: 14.8 },
+  { token: '--stone', role: 'Secondary text, captions, inactive icons', docRatio: 5.2 },
+  { token: '--rust', role: 'Fills, glow source, large display accents', docRatio: 3.7 },
+  { token: '--rust-light', role: 'Links and accent text', docRatio: 5.3 },
+  { token: '--teal', role: 'Fills, glow source, focus on light areas', docRatio: 3.7 },
+  { token: '--teal-light', role: 'Secondary accent text, active states', docRatio: 7.5 },
+  { token: '--plum-shadow', role: 'Gradient bridge, deep shadows', docRatio: null, shaderOnly: true },
+  { token: '--ember', role: 'Hottest warm band', docRatio: null, shaderOnly: true },
+  { token: '--aqua', role: 'Hottest cool band', docRatio: null, shaderOnly: true },
+];
+
+function readHex(token: string): string {
+  const match = new RegExp(`${token}:\\s*(#[0-9a-fA-F]{6})\\b`).exec(tokensCss);
+  if (!match) throw new Error(`specimen: ${token} not found in tokens.css`);
+  return match[1].toLowerCase();
+}
+
+/** WCAG 2 relative luminance of an sRGB hex color. */
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const ink = readHex('--ink');
+const swatches = SWATCHES.map((s) => {
+  const hex = readHex(s.token);
+  const ratio = contrast(hex, ink);
+  const matchesDoc = s.docRatio === null || Math.abs(ratio - s.docRatio) < 0.05;
+  const wcag = s.token === '--ink' ? 'n/a' : ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA large' : 'below 3:1';
+  // Sample text on the chip: whichever of ink/cream contrasts more with the swatch.
+  const chipText = contrast(hex, ink) >= contrast(hex, readHex('--cream')) ? 'var(--ink)' : 'var(--cream)';
+  // The token name is set in its own color only where that color passes 4.5:1 as
+  // small text and is allowed in the interface; otherwise it uses cream.
+  const nameColor = !s.shaderOnly && ratio >= 4.5 ? `var(${s.token})` : 'var(--cream)';
+  return { ...s, hex, ratio, luminance: luminance(hex), matchesDoc, wcag, chipText, nameColor };
+});
+const docMismatches = swatches.filter((s) => !s.matchesDoc);
+
+const typeScale = [
+  { token: '--fs-hero', spec: 'clamp(3.5rem, 11vw, 10rem) · 900 / -0.05em', cls: 'hero', sample: 'Dylan Cormican' },
+  { token: '--fs-h1', spec: 'clamp(2.5rem, 6vw, 5rem) · 800 / -0.04em', cls: 'h1', sample: 'Selected projects' },
+  { token: '--fs-h2', spec: 'clamp(1.5rem, 3vw, 2.25rem) · 700 / -0.02em', cls: 'h2', sample: 'A grain-gradient portfolio in Astro' },
+];
+
+const spaces = [
+  { token: '--space-1', value: '0.5rem', use: 'Label from its value' },
+  { token: '--space-2', value: '1rem', use: 'Lines within a group' },
+  { token: '--space-3', value: '2rem', use: 'Items in a list' },
+  { token: '--space-4', value: 'clamp(4rem, 8vw, 7rem)', use: 'Subsections' },
+  { token: '--space-5', value: 'clamp(8rem, 16vw, 14rem)', use: 'Major sections' },
+];
+
+const columns = Array.from({ length: 12 }, (_, i) => i + 1);
+
+const filler = [
+  'The page is a designed document. Hierarchy comes from type scale and whitespace, never from boxes, cards or rules. Body copy sits in columns four to nine, which keeps the line length near sixty-five characters on a wide screen and lets the eye return to the start of each line without effort.',
+  'Metadata hangs in a mono margin column to the left, like footnotes in a printed page. Dates, the tech stack and short labels live there, set small and uppercase with a touch of tracking so they read as annotations rather than as part of the argument.',
+  'One atmosphere, many quiet elements. Only the background glows. Foreground modules stay flat, cream on washed black, so the neon reads as light and not as decoration. A block of text gets rust or teal highlights, not both, and links use the lighter rust so they pass contrast on ink.',
+  'Native scrolling always. Smoothing and scroll effects only listen to the browser; they never replace it. That is what keeps Safari’s top and bottom bars the same dark ink as the page, even while the toolbar collapses and the document bounces at either end.',
+];
+---
+
+<DocumentLayout
+  title="Design specimen · Grainy Neon"
+  description="Design-system specimen: color tokens, type scale, spacing and grid."
+  noindex
+>
+  <div class="specimen">
+    <header class="specimen__section specimen__intro">
+      <p class="specimen__meta specimen__col-meta">Dev · design system</p>
+      <h1 class="specimen__h1 specimen__col-opener">Specimen</h1>
+      <p class="specimen__col-body specimen__lede">
+        Every shared token from <code>src/styles/tokens.css</code>. Contrast ratios are computed at build time from the
+        token values (WCAG 2, against <code>--ink</code>) and checked against the architecture doc’s palette table.
+        This page uses no background module, so it shows the plain ink field.
+      </p>
+    </header>
+
+    <section class="specimen__section" aria-labelledby="colors-title">
+      <h2 id="colors-title" class="specimen__h1 specimen__col-opener">Color</h2>
+      <p class="specimen__meta specimen__col-meta">10 tokens · 3 shader-only</p>
+      <p class="specimen__col-body specimen__note">
+        {
+          docMismatches.length === 0
+            ? 'All computed ratios match the architecture doc table (within 0.05).'
+            : `Differs from the doc table: ${docMismatches.map((s) => s.token).join(', ')}`
+        }
+        {' '}Text needs 4.5:1 (AA); 3:1 is enough only for large display type.
+      </p>
+      <ul class="specimen__swatches specimen__col-wide" role="list">
+        {
+          swatches.map((s) => (
+            <li class="specimen__swatch" style={`--swatch: var(${s.token}); --swatch-text: ${s.chipText}; --swatch-name: ${s.nameColor}`}>
+              <span class="specimen__chip" aria-hidden="true">
+                <span class="specimen__chip-sample">Aa</span>
+              </span>
+              <span class="specimen__swatch-name">{s.token}</span>
+              <span class="specimen__meta specimen__swatch-hex">{s.hex}</span>
+              <span class="specimen__meta specimen__swatch-ratio">
+                {s.token === '--ink' ? 'base' : `${s.ratio.toFixed(2)}:1`} · {s.wcag}
+                {s.docRatio !== null && ` · doc ${s.docRatio}:1 ${s.matchesDoc ? '✓' : '✗'}`}
+              </span>
+              <span class="specimen__swatch-role">
+                {s.role}
+                {s.shaderOnly && <em class="specimen__flag"> (shader only)</em>}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="specimen__meta specimen__col-meta">Quiet zone</p>
+      <p class="specimen__col-body specimen__note">
+        Behind <code>--stone</code> text the shader must stay at relative luminance ≤ 0.0155 to keep 4.5:1 (ink is {
+          luminance(ink).toFixed(4)
+        }).
+      </p>
+    </section>
+
+    <section class="specimen__section" aria-labelledby="type-title">
+      <h2 id="type-title" class="specimen__h1 specimen__col-opener">Type</h2>
+      <p class="specimen__meta specimen__col-meta">Figtree · JetBrains Mono</p>
+      {
+        typeScale.map((t) => (
+          <div class="specimen__type-row specimen__col-opener">
+            <p class="specimen__meta">
+              {t.token} · {t.spec}
+            </p>
+            <p class={`specimen__type specimen__type--${t.cls}`}>{t.sample}</p>
+          </div>
+        ))
+      }
+      <p class="specimen__meta specimen__col-meta">--fs-body · 400 / 0 · lh 1.55 · measure 65ch</p>
+      <div class="specimen__col-body specimen__prose">
+        <p>{filler[0]}</p>
+        <p>
+          {filler[1]} Here is <a href="#type-title">an inline link</a> in <code>--rust-light</code>, and
+          {' '}<span class="specimen__stone">secondary text in --stone</span>.
+        </p>
+      </div>
+      <p class="specimen__meta specimen__col-meta">--fs-meta · 500 / 0.04em</p>
+      <p class="specimen__meta specimen__col-body">2024 — present · TypeScript · WebGL2 · Astro</p>
+      <p class="specimen__meta specimen__col-meta">Big numerals</p>
+      <p class="specimen__type specimen__type--hero specimen__numeral specimen__col-body">2026</p>
+    </section>
+
+    <section class="specimen__section" aria-labelledby="space-title">
+      <h2 id="space-title" class="specimen__h1 specimen__col-opener">Spacing</h2>
+      <p class="specimen__meta specimen__col-meta">Each step ≥ 2× the last</p>
+      <ul class="specimen__spaces specimen__col-wide" role="list">
+        {
+          spaces.map((s) => (
+            <li class="specimen__space">
+              <span class="specimen__meta specimen__space-label">
+                {s.token} · {s.value}
+              </span>
+              <span class="specimen__space-bar" style={`--bar: var(${s.token})`} />
+              <span class="specimen__space-use">{s.use}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="specimen__section specimen__grid-demo" aria-labelledby="grid-title">
+      <div class="specimen__columns" aria-hidden="true">
+        {columns.map((c) => <span class="specimen__column"><span class="specimen__column-num">{c}</span></span>)}
+      </div>
+      <h2 id="grid-title" class="specimen__h1 specimen__col-opener">Grid</h2>
+      <p class="specimen__meta specimen__col-meta">--col-meta<br />1 / 4 desktop</p>
+      <p class="specimen__col-body">
+        <strong>--col-body</strong> spans columns 4 / 10 on desktop and the full width under 768 px. The start margin
+        clears the fixed icon rail on desktop.
+      </p>
+      <div class="specimen__col-wide specimen__wide-demo">
+        <span class="specimen__meta">--col-wide · 4 / -1 (project images)</span>
+      </div>
+      <p class="specimen__meta specimen__col-opener">--col-opener · 1 / -1</p>
+    </section>
+
+    <section class="specimen__section" aria-labelledby="flow-title">
+      <h2 id="flow-title" class="specimen__h1 specimen__col-opener">Reading flow</h2>
+      {
+        filler.concat(filler).map((para, i) => (
+          <>
+            <p class="specimen__meta specimen__col-meta">
+              {`0${(i % 4) + 1}`} · {['About', 'Projects', 'Experience', 'Contact'][i % 4]}
+            </p>
+            <p class="specimen__col-body">{para}</p>
+          </>
+        ))
+      }
+    </section>
+  </div>
+</DocumentLayout>
+
+<style>
+  @layer pages {
+    .specimen {
+      padding-block: var(--space-4) var(--space-5);
+    }
+
+    .specimen__section {
+      display: grid;
+      grid-template-columns: var(--grid-columns);
+      column-gap: var(--grid-gutter);
+      row-gap: var(--space-3);
+      align-items: start;
+      padding-inline: var(--page-margin-start) var(--page-margin-end);
+    }
+
+    .specimen__section + .specimen__section {
+      margin-block-start: var(--space-5);
+    }
+
+    .specimen__col-opener {
+      grid-column: var(--col-opener);
+    }
+    .specimen__col-body {
+      grid-column: var(--col-body);
+      max-inline-size: var(--measure);
+    }
+    .specimen__col-meta {
+      grid-column: var(--col-meta);
+    }
+    .specimen__col-wide {
+      grid-column: var(--col-wide);
+    }
+
+    /* A meta line followed by a body block lands on the same row on desktop
+       (grid auto-placement: 1 / 4 then 4 / 10), like a footnote margin. */
+
+    /* Type */
+    .specimen__h1,
+    .specimen__type--h1 {
+      font-size: var(--fs-h1);
+      font-weight: var(--fw-h1);
+      letter-spacing: var(--tracking-h1);
+      line-height: var(--lh-display);
+    }
+
+    .specimen__type--hero {
+      font-size: var(--fs-hero);
+      font-weight: var(--fw-hero);
+      letter-spacing: var(--tracking-hero);
+      line-height: var(--lh-display);
+      text-wrap: balance;
+    }
+
+    .specimen__type--h2 {
+      font-size: var(--fs-h2);
+      font-weight: var(--fw-h2);
+      letter-spacing: var(--tracking-h2);
+      line-height: var(--lh-heading);
+    }
+
+    .specimen__meta {
+      font-family: var(--font-mono);
+      font-size: var(--fs-meta);
+      font-weight: var(--fw-meta);
+      letter-spacing: var(--tracking-meta);
+      text-transform: var(--tt-meta);
+      line-height: var(--lh-meta);
+      color: var(--stone);
+    }
+
+    .specimen__type-row {
+      display: grid;
+      gap: var(--space-1);
+    }
+
+    .specimen__lede {
+      font-size: var(--fs-h2);
+      line-height: 1.3;
+      font-weight: 400;
+    }
+
+    .specimen code {
+      white-space: nowrap;
+    }
+
+    .specimen__note {
+      color: var(--stone);
+    }
+
+    .specimen__prose {
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .specimen__stone {
+      color: var(--stone);
+    }
+
+    .specimen__numeral {
+      color: var(--rust);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Color swatches: color itself is the only "box" on the page */
+    .specimen__swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+      gap: var(--space-3) var(--grid-gutter);
+    }
+
+    .specimen__swatch {
+      display: grid;
+      gap: var(--space-1);
+      align-content: start;
+    }
+
+    .specimen__chip {
+      display: grid;
+      place-items: end start;
+      aspect-ratio: 16 / 9;
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--rail-radius);
+      background-color: var(--swatch);
+      margin-block-end: var(--space-1);
+    }
+
+    /* --ink would vanish on the ink page: outline it in stone instead */
+    .specimen__swatch:first-child .specimen__chip {
+      box-shadow: inset 0 0 0 1px var(--stone);
+    }
+
+    .specimen__chip-sample {
+      font-size: var(--fs-h2);
+      font-weight: var(--fw-h2);
+      color: var(--swatch-text);
+      line-height: 1;
+    }
+
+    .specimen__swatch-name {
+      font-weight: 700;
+      color: var(--swatch-name);
+    }
+
+    .specimen__swatch-role {
+      color: var(--stone);
+    }
+
+    .specimen__flag {
+      font-style: normal;
+      color: var(--cream);
+    }
+
+    /* Spacing bars */
+    .specimen__spaces {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .specimen__space {
+      display: grid;
+      grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+      gap: var(--space-1) var(--grid-gutter);
+      align-items: center;
+    }
+
+    .specimen__space-bar {
+      display: block;
+      inline-size: var(--bar);
+      block-size: var(--space-2);
+      background-color: var(--rust);
+    }
+
+    .specimen__space-use {
+      grid-column: 2;
+      color: var(--stone);
+    }
+
+    @media (max-width: 767.98px) {
+      .specimen__space {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .specimen__space-use {
+        grid-column: 1;
+      }
+    }
+
+    /* Grid overlay */
+    .specimen__grid-demo {
+      position: relative;
+      padding-block: var(--space-3);
+    }
+
+    .specimen__columns {
+      position: absolute;
+      inset: 0 var(--page-margin-end) 0 var(--page-margin-start);
+      display: grid;
+      grid-template-columns: var(--grid-columns);
+      column-gap: var(--grid-gutter);
+      pointer-events: none;
+    }
+
+    .specimen__column {
+      background-color: color-mix(in oklch, var(--teal) 14%, transparent);
+      display: grid;
+      place-items: start center;
+      padding-block-start: var(--space-1);
+    }
+
+    .specimen__column-num {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--teal-light);
+    }
+
+    .specimen__grid-demo > :not(.specimen__columns) {
+      position: relative;
+      padding-block-start: var(--space-3);
+    }
+
+    .specimen__wide-demo {
+      aspect-ratio: 16 / 5;
+      display: grid;
+      place-items: center;
+      background-color: color-mix(in oklch, var(--rust) 35%, transparent);
+    }
+
+    .specimen__wide-demo .specimen__meta {
+      color: var(--cream);
+    }
+  }
+</style>

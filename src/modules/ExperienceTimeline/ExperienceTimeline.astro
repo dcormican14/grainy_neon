@@ -1,0 +1,152 @@
+---
+/**
+ * ExperienceTimeline: roles, education and skills as real HTML text. Dates
+ * hang in the mono margin column like footnotes. No lines, dots or rules.
+ * Section root for `#experience` (colorway 2).
+ */
+import './experience-timeline.css';
+
+export interface ExperienceRole {
+  title: string;
+  org: string;
+  location?: string;
+  start: string;
+  end: string;
+  summary?: string;
+  highlights?: string[];
+}
+
+export interface ExperienceEducation {
+  degree: string;
+  school: string;
+  location?: string;
+  start?: string;
+  end: string;
+  notes?: string[];
+}
+
+export interface ExperienceSkillGroup {
+  group: string;
+  items: string[];
+}
+
+interface Props {
+  title: string;
+  kicker?: string;
+  roles: ExperienceRole[];
+  education?: ExperienceEducation[];
+  skills?: ExperienceSkillGroup[];
+  /** Group headings (<h3>), in sentence case. */
+  labels?: { roles?: string; education?: string; skills?: string };
+  id?: string;
+  colorway?: number;
+}
+
+const {
+  title,
+  kicker,
+  roles,
+  education = [],
+  skills = [],
+  labels = {},
+  id = 'experience',
+  colorway = 2,
+} = Astro.props;
+const titleId = `${id}-title`;
+const groupLabel = {
+  roles: labels.roles ?? 'Work',
+  education: labels.education ?? 'Education',
+  skills: labels.skills ?? 'Skills',
+};
+// One date when start and end match (e.g. a single-summer internship).
+const range = (start: string | undefined, end: string) => (start && start !== end ? `${start} – ${end}` : end);
+---
+
+<section
+  class="experience-timeline"
+  id={id}
+  data-section={id}
+  data-colorway={colorway}
+  aria-labelledby={titleId}
+  data-module="experience-timeline"
+>
+  {kicker && <p class="experience-timeline__kicker">{kicker}</p>}
+  <h2 class="experience-timeline__title" id={titleId} data-reveal="glitch">{title}</h2>
+
+  <div class="experience-timeline__group">
+    <h3 class="experience-timeline__group-title">{groupLabel.roles}</h3>
+    <ol class="experience-timeline__entries" role="list">
+      {
+        roles.map((role) => (
+          <li class="experience-timeline__entry">
+            <p class="experience-timeline__when" data-reveal>
+              <span class="experience-timeline__dates">{range(role.start, role.end)}</span>
+              {role.location && <span class="experience-timeline__place">{role.location}</span>}
+            </p>
+            <div class="experience-timeline__body">
+              <h4 class="experience-timeline__role" data-reveal>{role.title}</h4>
+              <p class="experience-timeline__org" data-reveal>{role.org}</p>
+              {role.summary && (
+                <p class="experience-timeline__summary" data-reveal>
+                  {role.summary}
+                </p>
+              )}
+              {role.highlights && role.highlights.length > 0 && (
+                <ul class="experience-timeline__highlights" data-reveal>
+                  {role.highlights.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  {
+    education.length > 0 && (
+      <div class="experience-timeline__group">
+        <h3 class="experience-timeline__group-title">{groupLabel.education}</h3>
+        <ol class="experience-timeline__entries" role="list">
+          {education.map((item) => (
+            <li class="experience-timeline__entry">
+              <p class="experience-timeline__when" data-reveal>
+                <span class="experience-timeline__dates">{range(item.start, item.end)}</span>
+                {item.location && <span class="experience-timeline__place">{item.location}</span>}
+              </p>
+              <div class="experience-timeline__body">
+                <h4 class="experience-timeline__role" data-reveal>{item.degree}</h4>
+                <p class="experience-timeline__org" data-reveal>{item.school}</p>
+                {item.notes && item.notes.length > 0 && (
+                  <ul class="experience-timeline__highlights" data-reveal>
+                    {item.notes.map((note) => (
+                      <li>{note}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )
+  }
+
+  {
+    skills.length > 0 && (
+      <div class="experience-timeline__group">
+        <h3 class="experience-timeline__group-title">{groupLabel.skills}</h3>
+        <dl class="experience-timeline__skills" data-reveal>
+          {skills.map((group) => (
+            <div class="experience-timeline__skill-group">
+              <dt class="experience-timeline__skill-label">{group.group}</dt>
+              <dd class="experience-timeline__skill-items">{group.items.join(', ')}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )
+  }
+</section>

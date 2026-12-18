@@ -1,0 +1,151 @@
+/*
+ * Design tokens: the only shared design values on the site.
+ *
+ * Rules (architecture doc, "Layers"):
+ * - Only `:root` selectors live here (media queries that wrap `:root` are fine).
+ * - Everything sits in `@layer tokens`; the layer order itself is declared once,
+ *   on the first line of base.css.
+ * - Modules read these tokens and expose their own hooks (e.g. `--icon-rail-size`)
+ *   that default to them. Nothing outside this file defines shared values.
+ *
+ * Breakpoint: 768px. Values below are mobile-first; the `min-width: 768px` block
+ * switches to the desktop grid and rail placement.
+ */
+
+@layer tokens {
+  :root {
+    /* ------------------------------------------------------------------
+     * Color (architecture doc, "Palette"). Contrast ratios are WCAG 2
+     * against --ink; /dev/specimen recomputes and shows them.
+     * ------------------------------------------------------------------ */
+    --ink: #151413;         /* page field; html/body/canvas wrapper/loader background; Safari bar color */
+    --cream: #efe6d2;       /* primary text, headings (14.8:1) */
+    --stone: #8f877a;       /* secondary text, captions, inactive icons (5.2:1) */
+    --rust: #b4532a;        /* fills, glow source, large display accents only (3.7:1) */
+    --rust-light: #d9693a;  /* links and accent text (5.3:1) */
+    --teal: #2a7c7a;        /* fills, glow source, focus rings on light areas (3.7:1, large only) */
+    --teal-light: #5fb3ae;  /* secondary accent text, active states, focus ring (7.5:1) */
+
+    /* Shader-only colors. Interface elements never use these, so the glow
+       stays special. Never place text over them. */
+    --plum-shadow: #3a2238; /* gradient bridge and deep shadows (shader only) */
+    --ember: #ff7a45;       /* hottest warm band (shader only) */
+    --aqua: #4fd1c5;        /* hottest cool band (shader only) */
+
+    /* ------------------------------------------------------------------
+     * Typography (architecture doc, "Type scale"). Fonts are self-hosted
+     * Latin-subset variable WOFF2 files; @font-face lives in base.css.
+     * ------------------------------------------------------------------ */
+    --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+
+    /* Hero: name in the hero, big numbers */
+    --fs-hero: clamp(3.5rem, 11vw, 10rem);
+    --fw-hero: 900;
+    --tracking-hero: -0.05em;
+
+    /* H1: section openers (About, Projects...) */
+    --fs-h1: clamp(2.5rem, 6vw, 5rem);
+    --fw-h1: 800;
+    --tracking-h1: -0.04em;
+
+    /* H2: project and job titles */
+    --fs-h2: clamp(1.5rem, 3vw, 2.25rem);
+    --fw-h2: 700;
+    --tracking-h2: -0.02em;
+
+    /* Body: paragraphs, 60-70 character measure */
+    --fs-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    --fw-body: 400;
+    --tracking-body: 0;
+
+    /* Meta: dates, tags, labels (mono, uppercase) */
+    --fs-meta: 0.8125rem;
+    --fw-meta: 500;
+    --tracking-meta: 0.04em;
+    --tt-meta: uppercase;
+
+    /* Line heights */
+    --lh-display: 0.95;     /* hero and h1 */
+    --lh-heading: 1.1;      /* h2 and smaller headings */
+    --lh-body: 1.55;
+    --lh-meta: 1.4;
+
+    --measure: 65ch;        /* reading column max inline size */
+
+    /* ------------------------------------------------------------------
+     * Spacing (architecture doc, "Document layout without dividers").
+     * Each step is at least 2x the one below.
+     * ------------------------------------------------------------------ */
+    --space-1: 0.5rem;                    /* label from its value */
+    --space-2: 1rem;                      /* lines within a group */
+    --space-3: 2rem;                      /* items in a list */
+    --space-4: clamp(4rem, 8vw, 7rem);    /* subsections */
+    --space-5: clamp(8rem, 16vw, 14rem);  /* major sections */
+
+    /* ------------------------------------------------------------------
+     * Motion (build contract, "Motion API"). Signal, not spring.
+     * ------------------------------------------------------------------ */
+    --ease-signal: cubic-bezier(0.2, 0, 0, 1);
+    --dur-dissolve: 500ms;
+    --dur-glitch: 200ms;
+    --dissolve-distance: 10px;
+
+    /* ------------------------------------------------------------------
+     * Icon rail (architecture doc, "Navigation: left icon rail").
+     * --rail-inset is the base distance from the viewport edges; the rail
+     * itself adds env(safe-area-inset-*) with max().
+     * ------------------------------------------------------------------ */
+    --rail-size: 44px;
+    --rail-radius: 12px;
+    --rail-inset: 1rem;
+
+    /* ------------------------------------------------------------------
+     * Grid (build contract, "Grid contract"). Mobile values first:
+     * every column token spans the full width below 768px.
+     * ------------------------------------------------------------------ */
+    --grid-columns: repeat(12, minmax(0, 1fr));
+    --grid-gutter: clamp(1rem, 0.5rem + 1.5vw, 2rem);
+    --page-margin-base: clamp(1.25rem, 4vw, 4rem);
+    /* Mobile: the rail floats bottom-left, so the start margin is a normal margin. */
+    --page-margin-start: max(var(--page-margin-base), env(safe-area-inset-left));
+    --page-margin-end: max(var(--page-margin-base), env(safe-area-inset-right));
+
+    --col-opener: 1 / -1;  /* section openers, full width */
+    --col-body: 1 / -1;    /* reading column */
+    --col-meta: 1 / -1;    /* mono margin column (dates, stack) */
+    --col-wide: 1 / -1;    /* body column through to the right edge (project images) */
+
+    /* ------------------------------------------------------------------
+     * Stacking
+     * ------------------------------------------------------------------ */
+    --z-background: -1;
+    --z-content: 1;
+    --z-rail: 20;
+    --z-toggle: 20;
+    --z-loader: 100;
+    --z-skip: 200;
+
+    /* ------------------------------------------------------------------
+     * Focus (architecture doc, "Accessibility": 2px --teal-light rings)
+     * ------------------------------------------------------------------ */
+    --focus-ring: 2px solid var(--teal-light);
+    --focus-offset: 3px;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --rail-inset: 1.25rem;
+
+      /* Desktop: the rail is fixed to the left edge and vertically centred,
+         so content starts after rail inset (incl. safe area) + rail + one gutter. */
+      --page-margin-start: calc(
+        max(var(--rail-inset), env(safe-area-inset-left)) + var(--rail-size) + max(var(--grid-gutter), 1.5rem)
+      );
+
+      --col-body: 4 / 10;
+      --col-meta: 1 / 4;
+      --col-wide: 4 / -1;
+    }
+  }
+}

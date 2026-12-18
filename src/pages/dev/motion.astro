@@ -1,0 +1,265 @@
+---
+/**
+ * /dev/motion: test bench for core/scroll and core/motion (never linked).
+ * Long grid content in five sections (top -> about -> projects -> experience
+ * -> contact) with grain-dissolve blocks, glitch-reveal headings, a glitch
+ * demo and a live readout of `site:scroll` / `site:section-change`.
+ * Force a tier with ?tier=static|lite|full.
+ */
+import DocumentLayout from '../../layouts/DocumentLayout.astro';
+import ScrollService from '../../core/scroll/ScrollService.astro';
+import Motion from '../../core/motion/Motion.astro';
+
+const sections = [
+  { id: 'about', title: 'About', colorway: 0, blocks: 4 },
+  { id: 'projects', title: 'Projects', colorway: 1, blocks: 6 },
+  { id: 'experience', title: 'Experience', colorway: 2, blocks: 5 },
+];
+
+const paragraphs = [
+  'Signal resolves out of noise. Each block on this page starts as scattered grain and settles into solid type as it scrolls into view, driven entirely by a CSS scroll timeline on the compositor-friendly properties.',
+  'The document scrolls natively at all times. On a desktop with a fine pointer, Lenis smooths wheel input on window itself; touch keeps the platform momentum, and nothing ever wraps the page in a transformed container.',
+  'Section headings use the glitch reveal: each one stays hidden until it is in view, then appears through a single glitch burst, the same accent as the name on load.',
+  'The glitch accent is reserved for moments. It runs for a fifth of a second, steps through four displaced states and settles clean, and the helper refuses more than two bursts in any one-second window.',
+  'Without JavaScript, on the static tier or with reduced motion, every block below is simply there: no mask, no offset, no opacity. Progressive enhancement is the default, not an afterthought.',
+  'Scroll progress and velocity are published once per animation frame as site:scroll. When the page comes to rest, velocity decays smoothly and a final zero is sent so the shader can settle.',
+];
+---
+
+<DocumentLayout title="Motion test bench" description="Dev page for core/scroll and core/motion." noindex>
+  <ScrollService />
+  <Motion />
+
+  <aside class="dev-motion__readout" aria-label="Scroll readout (dev only)" data-readout>
+    <p><span>tier</span> <b data-out="tier">-</b></p>
+    <p><span>scroll</span> <b data-out="scroll">-</b></p>
+    <p><span>section</span> <b data-out="section">-</b></p>
+    <p><span>colorway</span> <b data-out="colorway">-</b></p>
+    <p><span>progress</span> <b data-out="progress">0.000</b></p>
+    <p><span>velocity</span> <b data-out="velocity">0</b></p>
+    <p><span>events</span> <b data-out="count">0</b></p>
+  </aside>
+
+  <section id="top" class="dev-motion__section dev-motion__hero" data-section="top" data-colorway="0" aria-labelledby="top-title">
+    <p class="dev-motion__meta" data-reveal>core/scroll · core/motion</p>
+    <h1 id="top-title" class="dev-motion__hero-title" data-glitch-demo>Signal, not spring</h1>
+    <p class="dev-motion__lede" data-reveal>
+      A test bench for the scroll bus, the scroll spy and the reveal language. Scroll with the wheel, the keyboard or
+      the buttons below.
+    </p>
+    <div class="dev-motion__actions" data-reveal>
+      <button type="button" class="dev-motion__button" data-action="glitch">Glitch the title</button>
+      <button type="button" class="dev-motion__button" data-action="burst">Fire 10 glitches</button>
+      <button type="button" class="dev-motion__button" data-scroll-to="#projects">Scroll to projects</button>
+      <button type="button" class="dev-motion__button" data-scroll-to="#contact">Scroll to contact</button>
+    </div>
+    <p class="dev-motion__meta" data-burst-result aria-live="polite"></p>
+  </section>
+
+  {
+    sections.map((section) => (
+      <section
+        id={section.id}
+        class="dev-motion__section"
+        data-section={section.id}
+        data-colorway={section.colorway}
+        aria-labelledby={`${section.id}-title`}
+      >
+        <h2 id={`${section.id}-title`} class="dev-motion__opener" data-reveal="glitch">
+          {section.title}
+        </h2>
+        {Array.from({ length: section.blocks }, (_, i) => (
+          <div class="dev-motion__row">
+            <p class="dev-motion__meta dev-motion__aside" data-reveal>
+              {`${section.id} / ${String(i + 1).padStart(2, '0')}`}
+            </p>
+            <div class="dev-motion__body" data-reveal>
+              <h3 class="dev-motion__title">{`Block ${i + 1} in ${section.title.toLowerCase()}`}</h3>
+              <p>
+                {paragraphs[(i + section.colorway) % paragraphs.length]} <a href="#top">Back to top</a>
+              </p>
+            </div>
+          </div>
+        ))}
+      </section>
+    ))
+  }
+
+  <section id="contact" class="dev-motion__section dev-motion__contact" data-section="contact" data-colorway="3" aria-labelledby="contact-title">
+    <h2 id="contact-title" class="dev-motion__opener" data-reveal="glitch">Contact</h2>
+    <p class="dev-motion__body" data-reveal>Short last section: the spy still reports it at the bottom of the page.</p>
+  </section>
+</DocumentLayout>
+
+<script>
+  import { glitch } from '../../core/motion/glitch';
+
+  const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel);
+  const out = (key: string, value: string) => {
+    const el = $(`[data-out="${key}"]`);
+    if (el) el.textContent = value;
+  };
+
+  out('tier', document.documentElement.dataset.tier ?? 'none');
+  let count = 0;
+
+  document.addEventListener('site:scroll', (event) => {
+    count += 1;
+    out('progress', event.detail.progress.toFixed(3));
+    out('velocity', String(Math.round(event.detail.velocity)));
+    out('count', String(count));
+    out('scroll', document.documentElement.dataset.scroll ?? '-');
+  });
+
+  document.addEventListener('site:section-change', (event) => {
+    out('section', event.detail.id);
+    out('colorway', String(event.detail.colorway));
+  });
+
+  const title = $<HTMLElement>('[data-glitch-demo]');
+  const result = $<HTMLElement>('[data-burst-result]');
+
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('button');
+    if (!button) return;
+    const scrollTarget = button.dataset.scrollTo;
+    if (scrollTarget) {
+      document.dispatchEvent(new CustomEvent('site:scroll-to', { detail: { target: scrollTarget } }));
+      return;
+    }
+    if (!title) return;
+    if (button.dataset.action === 'glitch') void glitch(title);
+    if (button.dataset.action === 'burst') {
+      // Ten calls on ten targets in one tick: the page-wide limit lets at most two run.
+      const targets = Array.from(document.querySelectorAll<HTMLElement>('.dev-motion__title')).slice(0, 10);
+      let ran = 0;
+      const observer = new MutationObserver((records) => {
+        for (const r of records) if ((r.target as Element).hasAttribute('data-glitching')) ran += 1;
+      });
+      for (const t of targets) observer.observe(t, { attributes: true, attributeFilter: ['data-glitching'] });
+      await Promise.all(targets.map((t) => glitch(t)));
+      observer.disconnect();
+      if (result) result.textContent = `10 calls · ${ran} burst${ran === 1 ? '' : 's'} ran`;
+    }
+  });
+</script>
+
+<style>
+  @layer pages {
+    .dev-motion__section {
+      display: grid;
+      grid-template-columns: var(--grid-columns);
+      column-gap: var(--grid-gutter);
+      row-gap: var(--space-3);
+      padding-inline: var(--page-margin-start) var(--page-margin-end);
+      padding-block: var(--space-5) 0;
+    }
+
+    .dev-motion__hero {
+      min-block-size: 100svh;
+      align-content: center;
+      padding-block-start: var(--space-4);
+    }
+
+    .dev-motion__contact {
+      padding-block-end: var(--space-2);
+    }
+
+    .dev-motion__hero-title {
+      grid-column: var(--col-opener);
+      font-size: var(--fs-hero);
+      font-weight: var(--fw-hero);
+      letter-spacing: var(--tracking-hero);
+      line-height: var(--lh-display);
+      inline-size: fit-content;
+    }
+
+    .dev-motion__opener {
+      grid-column: var(--col-opener);
+      font-size: var(--fs-h1);
+      font-weight: var(--fw-h1);
+      letter-spacing: var(--tracking-h1);
+      line-height: var(--lh-display);
+    }
+
+    .dev-motion__lede,
+    .dev-motion__body,
+    .dev-motion__actions {
+      grid-column: var(--col-body);
+      max-inline-size: var(--measure);
+    }
+
+    .dev-motion__row {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      row-gap: var(--space-1);
+      margin-block-start: var(--space-3);
+    }
+
+    .dev-motion__aside {
+      grid-column: var(--col-meta);
+    }
+
+    .dev-motion__title {
+      font-size: var(--fs-h2);
+      font-weight: var(--fw-h2);
+      letter-spacing: var(--tracking-h2);
+      margin-block-end: var(--space-1);
+    }
+
+    .dev-motion__meta {
+      grid-column: var(--col-opener);
+      font-family: var(--font-mono);
+      font-size: var(--fs-meta);
+      font-weight: var(--fw-meta);
+      letter-spacing: var(--tracking-meta);
+      text-transform: var(--tt-meta);
+      color: var(--stone);
+    }
+
+    .dev-motion__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+    }
+
+    .dev-motion__button {
+      padding: var(--space-1) var(--space-2);
+      border: 0;
+      border-radius: 8px;
+      background: var(--teal-light);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: var(--fs-meta);
+      font-weight: var(--fw-meta);
+      cursor: pointer;
+    }
+
+    .dev-motion__readout {
+      position: fixed;
+      inset-block-start: max(var(--space-2), env(safe-area-inset-top));
+      inset-inline-end: max(var(--space-2), env(safe-area-inset-right));
+      z-index: var(--z-rail);
+      padding: var(--space-1) var(--space-2);
+      border-radius: 8px;
+      background: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--stone);
+      min-inline-size: 14rem;
+    }
+
+    .dev-motion__readout p {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .dev-motion__readout b {
+      color: var(--cream);
+      font-weight: 500;
+    }
+  }
+</style>

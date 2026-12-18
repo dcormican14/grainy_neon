@@ -1,0 +1,107 @@
+---
+/**
+ * /dev/shell: test bench for the page shell (Loader, IconRail,
+ * scroll spy). Long dummy sections with the home-page ids and colorways.
+ * The case-study rail is exercised on /projects/* (railVariant="case-study").
+ * Never linked from the site.
+ */
+import DocumentLayout from '../../layouts/DocumentLayout.astro';
+
+const sections = [
+  { id: 'top', title: 'Dylan Cormican', colorway: 0, hero: true },
+  { id: 'about', title: 'About', colorway: 0 },
+  { id: 'projects', title: 'Projects', colorway: 1 },
+  { id: 'experience', title: 'Experience', colorway: 2 },
+  { id: 'contact', title: 'Contact', colorway: 3 },
+];
+
+const paragraph =
+  'Filler text for testing the shell. The rail should mark this section with a rust fill once it crosses the scroll-spy line, and keyboard users should land here with focus after pressing Enter on its rail item. Long enough to make each section taller than the viewport so the spy has something to do.';
+---
+
+<DocumentLayout title="Shell test bench" description="Dev page for the shell modules." noindex>
+  {
+    sections.map((section) => (
+      <section
+        id={section.id}
+        class:list={['dev-shell__section', { 'dev-shell__section--hero': section.hero }]}
+        data-section={section.id}
+        data-colorway={section.colorway}
+        aria-labelledby={`${section.id}-title`}
+      >
+        {section.hero ? (
+          <h1 id={`${section.id}-title`} class="dev-shell__hero">
+            {section.title}
+          </h1>
+        ) : (
+          <h2 id={`${section.id}-title`} class="dev-shell__title">
+            {section.title}
+          </h2>
+        )}
+        <p class="dev-shell__meta">
+          section #{section.id} · colorway {section.colorway}
+        </p>
+        {Array.from({ length: section.hero ? 1 : 6 }, () => (
+          <p class="dev-shell__body">{paragraph}</p>
+        ))}
+        {section.id === 'contact' && (
+          <p class="dev-shell__body">
+            <a href="#top">Back to top (plain anchor)</a>
+          </p>
+        )}
+      </section>
+    ))
+  }
+</DocumentLayout>
+
+<style>
+  @layer pages {
+    .dev-shell__section {
+      display: grid;
+      grid-template-columns: var(--grid-columns);
+      column-gap: var(--grid-gutter);
+      row-gap: var(--space-2);
+      align-content: start;
+      padding-inline: var(--page-margin-start) var(--page-margin-end);
+      padding-block: var(--space-5) 0;
+      min-block-size: 120svh;
+    }
+
+    .dev-shell__section--hero {
+      align-content: center;
+      min-block-size: 100svh;
+      padding-block: var(--space-3);
+    }
+
+    .dev-shell__hero {
+      grid-column: var(--col-opener);
+      font-size: var(--fs-hero);
+      font-weight: var(--fw-hero);
+      letter-spacing: var(--tracking-hero);
+      line-height: var(--lh-display);
+    }
+
+    .dev-shell__title {
+      grid-column: var(--col-opener);
+      font-size: var(--fs-h1);
+      font-weight: var(--fw-h1);
+      letter-spacing: var(--tracking-h1);
+      line-height: var(--lh-display);
+    }
+
+    .dev-shell__meta {
+      grid-column: var(--col-meta);
+      color: var(--stone);
+      font-family: var(--font-mono);
+      font-size: var(--fs-meta);
+      font-weight: var(--fw-meta);
+      letter-spacing: var(--tracking-meta);
+      text-transform: var(--tt-meta);
+    }
+
+    .dev-shell__body {
+      grid-column: var(--col-body);
+      max-inline-size: var(--measure);
+    }
+  }
+</style>

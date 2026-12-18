@@ -1,0 +1,56 @@
+---
+/**
+ * AboutBlock: section opener, bio paragraphs in the reading column and mono
+ * margin notes in the meta column. Section root for `#about` (colorway 0).
+ */
+import './about-block.css';
+
+interface Props {
+  /** The section opener (<h2>), sentence case. */
+  title: string;
+  /** Small mono label above the opener, e.g. "01 / About". */
+  kicker?: string;
+  /** Bio paragraphs; the first is set as a lead. */
+  paragraphs: string[];
+  /** Margin notes, e.g. { label: 'Currently', value: 'Open to full-time roles' }. */
+  notes?: { label: string; value: string }[];
+  id?: string;
+  colorway?: number;
+}
+
+const { title, kicker, paragraphs, notes = [], id = 'about', colorway = 0 } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<section
+  class="about-block"
+  id={id}
+  data-section={id}
+  data-colorway={colorway}
+  aria-labelledby={titleId}
+  data-module="about-block"
+>
+  {kicker && <p class="about-block__kicker">{kicker}</p>}
+  <h2 class="about-block__title" id={titleId} data-reveal="glitch">{title}</h2>
+  {
+    notes.length > 0 && (
+      <dl class="about-block__notes" data-reveal>
+        {notes.map((note) => (
+          <div class="about-block__note">
+            <dt class="about-block__note-label">{note.label}</dt>
+            <dd class="about-block__note-value">{note.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+  <div class="about-block__body">
+    {
+      paragraphs.map((text, i) => (
+        <p class:list={['about-block__paragraph', { 'about-block__paragraph--lead': i === 0 }]} data-reveal>
+          {text}
+        </p>
+      ))
+    }
+  </div>
+</section>

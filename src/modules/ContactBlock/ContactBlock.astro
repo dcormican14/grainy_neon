@@ -1,0 +1,159 @@
+---
+/**
+ * ContactBlock: a large opener, a copy-email button, a short form and the
+ * GitHub/LinkedIn links, plus an optional colophon line. Section root for
+ * `#contact` (colorway 3).
+ *
+ * Without JS the form posts through the visitor's email app (mailto action);
+ * contact-block.ts enhances it to POST JSON to `formEndpoint` when that is
+ * set, or to open a prefilled mailto: link otherwise.
+ */
+import './contact-block.css';
+
+interface Props {
+  title?: string;
+  kicker?: string;
+  intro?: string;
+  email: string;
+  /** Form backend URL. "" = fall back to a prefilled mailto: link. */
+  formEndpoint?: string;
+  links?: { label: string; href: string }[];
+  /** Subject line used for mailto: submissions. */
+  subject?: string;
+  colophon?: { text: string; linkLabel?: string; href?: string };
+  id?: string;
+  colorway?: number;
+}
+
+const {
+  title = "Let's talk.",
+  kicker,
+  intro,
+  email,
+  formEndpoint = '',
+  links = [],
+  subject = 'Hello from your website',
+  colophon,
+  id = 'contact',
+  colorway = 3,
+} = Astro.props;
+const titleId = `${id}-title`;
+const hasEndpoint = formEndpoint.trim() !== '';
+const hint = hasEndpoint
+  ? 'Sends straight to my inbox.'
+  : 'Opens your email app with the message filled in.';
+---
+
+<section
+  class="contact-block"
+  id={id}
+  data-section={id}
+  data-colorway={colorway}
+  aria-labelledby={titleId}
+  data-module="contact-block"
+  data-endpoint={formEndpoint}
+  data-email={email}
+  data-subject={subject}
+>
+  {kicker && <p class="contact-block__kicker">{kicker}</p>}
+  <h2 class="contact-block__title" id={titleId} data-reveal="glitch">{title}</h2>
+
+  {intro && <p class="contact-block__intro" data-reveal>{intro}</p>}
+
+  <div class="contact-block__email" data-reveal>
+    <p class="contact-block__email-label">Email</p>
+    <p class="contact-block__email-row">
+      <a class="contact-block__email-link" href={`mailto:${email}`} data-email-text>{email}</a>
+      <button class="contact-block__copy" type="button" data-copy-email hidden>Copy</button>
+    </p>
+    <p class="contact-block__status" role="status" aria-live="polite" data-copy-status></p>
+  </div>
+
+  {
+    links.length > 0 && (
+      <ul class="contact-block__links" role="list" aria-label="Elsewhere" data-reveal>
+        {links.map((link) => (
+          <li>
+            <a class="contact-block__link" href={link.href} rel="me noopener">
+              {link.label}
+              <span class="contact-block__link-arrow" aria-hidden="true">{'\u00a0↗'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <form
+    class="contact-block__form"
+    action={`mailto:${email}?subject=${encodeURIComponent(subject)}`}
+    method="post"
+    enctype="text/plain"
+    aria-labelledby={`${id}-form-title`}
+    data-contact-form
+    data-reveal
+  >
+    <h3 class="contact-block__form-title" id={`${id}-form-title`}>Or send a message</h3>
+    <div class="contact-block__field">
+      <label class="contact-block__label" for={`${id}-name`}>Name</label>
+      <input
+        class="contact-block__input"
+        id={`${id}-name`}
+        name="name"
+        type="text"
+        autocomplete="name"
+        required
+        maxlength="120"
+      />
+    </div>
+    <div class="contact-block__field">
+      <label class="contact-block__label" for={`${id}-email`}>Email</label>
+      <input
+        class="contact-block__input"
+        id={`${id}-email`}
+        name="email"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        spellcheck="false"
+        required
+        maxlength="200"
+      />
+    </div>
+    <div class="contact-block__field contact-block__field--wide">
+      <label class="contact-block__label" for={`${id}-message`}>Message</label>
+      <textarea
+        class="contact-block__input contact-block__input--area"
+        id={`${id}-message`}
+        name="message"
+        rows="5"
+        autocomplete="off"
+        required
+        maxlength="5000"></textarea>
+    </div>
+    <div class="contact-block__submit-row">
+      <button class="contact-block__submit" type="submit" data-submit>Send message</button>
+      <p class="contact-block__status contact-block__status--form" role="status" aria-live="polite" data-form-status>
+        {hint}
+      </p>
+    </div>
+  </form>
+
+  {
+    colophon && (
+      <p class="contact-block__colophon">
+        {colophon.text}
+        {colophon.href && colophon.linkLabel && (
+          <>
+            {' · '}
+            <a href={colophon.href}>{colophon.linkLabel}</a>
+          </>
+        )}
+      </p>
+    )
+  }
+</section>
+
+<script>
+  import './contact-block';
+</script>

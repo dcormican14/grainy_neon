@@ -1,0 +1,130 @@
+---
+/**
+ * DocumentLayout: the shared page shell (head, root attributes, skip link,
+ * shell modules, <main>). Created by the foundation agent, completed by the
+ * shell agent.
+ *
+ * Body order (keep it): <Loader /> (must stay the FIRST element in <body>) →
+ * skip link → <Background /> → <IconRail /> → <main>.
+ * <ScrollService /> and <Motion /> render no markup (scripts and global CSS).
+ *
+ * Props
+ *   title        <title> and og:title
+ *   description  meta description and og:description
+ *   ogImage      path or absolute URL for og:image / twitter:image; defaults to
+ *                /og-image.png (rendered from /dev/og by `npm run og:image`)
+ *   noindex      adds <meta name="robots" content="noindex"> (dev pages)
+ *   railVariant  'home' (default; rail items scroll in-page) or 'case-study'
+ *                (back arrow first; items link to /#about etc.)
+ *   railItems    optional override of the rail's section items
+ *                (RailItem[] from src/modules/IconRail/items.ts)
+ *
+ * The loader name and the rail's GitHub / LinkedIn links come from
+ * src/content/profile.json (`name`, `github`, `linkedin`).
+ *
+ * Slots
+ *   default      page content, rendered inside <main id="main">
+ *   head         extra page-specific <head> tags
+ */
+
+// CSS ORDER MATTERS: base.css must be the FIRST stylesheet imported, before
+// tokens.css and before any component import, because its first line declares
+// the cascade layer order for the whole site.
+import '../styles/base.css';
+import '../styles/tokens.css';
+import { TIER_SCRIPT } from '../core/capabilities';
+
+import profile from '../content/profile.json';
+import Loader from '../modules/Loader/Loader.astro';
+import IconRail from '../modules/IconRail/IconRail.astro';
+import type { RailItem } from '../modules/IconRail/items';
+import Background from '../core/background/Background.astro';
+import ScrollService from '../core/scroll/ScrollService.astro';
+import Motion from '../core/motion/Motion.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  noindex?: boolean;
+  railVariant?: 'home' | 'case-study';
+  railItems?: readonly RailItem[];
+}
+
+const {
+  title,
+  description,
+  ogImage = '/og-image.png',
+  noindex = false,
+  railVariant = 'home',
+  railItems,
+} = Astro.props;
+
+const site = Astro.site;
+const canonical = site ? new URL(Astro.url.pathname, site).href : undefined;
+const isDefaultOg = ogImage === '/og-image.png';
+const ogImageUrl = ogImage ? (site ? new URL(ogImage, site).href : ogImage) : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {/* Sets html.js, data-tier and html.loaded before first paint (src/core/capabilities.ts). */}
+    <script is:inline set:html={TIER_SCRIPT}></script>
+    {/* Layer-order guard: identical to the first line of base.css. The CSS minifier rewrites that
+         statement into merged blocks and bundled chunks could be linked in any order, so this
+         unprocessed copy guarantees the order is declared before any other stylesheet. */}
+    <style is:inline>@layer reset, tokens, base, core, modules, pages, utilities;</style>
+    {/* Cross-document view transitions: the opt-in must be inline in <head>. In Chrome 159 the
+         same rule inside the bundled stylesheet was usually not applied to the incoming page in time,
+         so the transition was skipped with "Transition was aborted because of invalid state.
+         ViewTransition opt-in disabled" (an uncaught error on every navigation). Reduced motion
+         turns it off; base.css removes the animations as well. */}
+    <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+    <meta name="color-scheme" content="dark" />
+    {/* Ignored by iOS 26+ Safari tabs (they tint from CSS backgrounds); still used by Chrome/Android. */}
+    <meta name="theme-color" content="#151413" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/fonts/figtree-latin-wght.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {ogImageUrl && isDefaultOg && <meta property="og:image:width" content="1200" />}
+    {ogImageUrl && isDefaultOg && <meta property="og:image:height" content="630" />}
+    {ogImageUrl && isDefaultOg && <meta property="og:image:alt" content={`${profile.name}: ${profile.role}`} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+
+    <slot name="head" />
+  </head>
+  <body>
+    {/* Loader must stay the FIRST element in <body>. */}
+    <Loader name={profile.name} />
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Background />
+    <IconRail variant={railVariant} items={railItems} github={profile.github} linkedin={profile.linkedin} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <ScrollService />
+    <Motion />
+  </body>
+</html>

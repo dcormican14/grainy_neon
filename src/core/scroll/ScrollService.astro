@@ -1,0 +1,17 @@
+---
+/**
+ * ScrollService: starts core/scroll (smooth scroll on capable desktops, the
+ * `site:scroll` progress/velocity bus, the scroll spy and the `site:scroll-to`
+ * / `site:scroll-lock` handlers). Renders no markup.
+ *
+ * Include it once per page (DocumentLayout does). Including it twice is
+ * harmless: Astro bundles the script once per page and initScroll() is
+ * idempotent.
+ */
+---
+
+<script>
+  import { initScroll } from './scroll';
+
+  initScroll();
+</script>

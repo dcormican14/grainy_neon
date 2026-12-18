@@ -1,0 +1,48 @@
+---
+/**
+ * Wireframe: an original 3D wireframe shape drawn as inline SVG, used as
+ * project cover art. Transparent, in the palette (cream/stone lines, one
+ * rust or teal accent), so it reads as part of the page, not a picture in a
+ * box. Decorative: aria-hidden.
+ *
+ * The still frame is rendered at build time (works without JS). On the full
+ * and lite tiers, wireframe.ts turns the shape as it scrolls past and leaves
+ * it still at rest: no motion that starts on its own (static tier and reduced
+ * motion keep the still frame).
+ */
+import { VIEW_H, VIEW_W, render, type Shape } from './geometry';
+import './wireframe.css';
+
+interface Props {
+  shape: Shape;
+  /** Accent colour for the highlighted lines. */
+  accent?: 'warm' | 'cool';
+  class?: string;
+}
+
+const { shape, accent = 'warm', class: className } = Astro.props;
+const frame = render(shape, 0);
+---
+
+<svg
+  class:list={['wireframe', className]}
+  viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+  preserveAspectRatio="xMidYMid meet"
+  aria-hidden="true"
+  focusable="false"
+  data-wireframe
+  data-shape={shape}
+  data-accent={accent}
+>
+  <path class="wireframe__back" d={frame.back}></path>
+  <path class="wireframe__accent-back" d={frame.accentBack}></path>
+  <path class="wireframe__mid" d={frame.mid}></path>
+  <path class="wireframe__front" d={frame.front}></path>
+  <path class="wireframe__accent-front" d={frame.accentFront}></path>
+</svg>
+
+<script>
+  import { initWireframes } from './wireframe';
+
+  initWireframes();
+</script>

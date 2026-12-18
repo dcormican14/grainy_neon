@@ -1,0 +1,101 @@
+@layer modules {
+  .writing-list {
+    /* Theming hooks */
+    --writing-list-accent: var(--teal-light);
+
+    display: grid;
+    grid-template-columns: var(--grid-columns);
+    column-gap: var(--grid-gutter);
+    padding-inline: var(--page-margin-start) var(--page-margin-end);
+  }
+
+  .writing-list__kicker,
+  .writing-list__meta,
+  .writing-list__empty {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: var(--tt-meta);
+    line-height: var(--lh-meta);
+    color: var(--stone);
+  }
+
+  .writing-list__kicker {
+    grid-column: var(--col-opener);
+    margin-block-end: var(--space-2);
+  }
+
+  .writing-list__title {
+    grid-column: var(--col-opener);
+    max-inline-size: 15ch;
+    margin-block-end: var(--space-4);
+    font-size: var(--fs-h1);
+    font-weight: var(--fw-h1);
+    letter-spacing: var(--tracking-h1);
+    line-height: var(--lh-display);
+    color: var(--cream);
+  }
+
+  .writing-list__empty {
+    grid-column: var(--col-body);
+  }
+
+  .writing-list__posts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    row-gap: var(--space-3);
+  }
+
+  .writing-list__post {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: start;
+  }
+
+  .writing-list__meta {
+    grid-column: var(--col-meta);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    margin-block-end: var(--space-1);
+  }
+
+  .writing-list__body {
+    grid-column: var(--col-body);
+    max-inline-size: var(--measure);
+  }
+
+  .writing-list__name {
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-h2);
+    letter-spacing: var(--tracking-h2);
+    line-height: var(--lh-heading);
+  }
+
+  .writing-list__link {
+    color: var(--cream);
+    text-decoration-color: var(--writing-list-accent);
+    text-decoration-thickness: 0.05em;
+  }
+
+  .writing-list__link:hover,
+  .writing-list__link:focus-visible {
+    color: var(--writing-list-accent);
+  }
+
+  .writing-list__summary {
+    margin-block-start: var(--space-1);
+    color: var(--stone);
+  }
+
+  @media (min-width: 768px) {
+    .writing-list__meta {
+      flex-direction: column;
+      margin-block-end: 0;
+      padding-block-start: 0.55em;
+    }
+  }
+}

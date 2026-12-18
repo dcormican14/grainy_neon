@@ -1,0 +1,86 @@
+---
+/**
+ * WritingList: a list of posts (date in the margin, title, one-line summary).
+ * Section root for `#writing` (colorway 2). Built but not placed on the home
+ * page until there are posts (see README).
+ */
+import './writing-list.css';
+
+export interface WritingListPost {
+  title: string;
+  href: string;
+  /** ISO date (YYYY-MM-DD). */
+  date: string;
+  summary?: string;
+  /** e.g. "6 min read". */
+  readingTime?: string;
+}
+
+interface Props {
+  title: string;
+  kicker?: string;
+  posts: WritingListPost[];
+  /** Shown when `posts` is empty. */
+  emptyText?: string;
+  id?: string;
+  colorway?: number;
+}
+
+const {
+  title,
+  kicker,
+  posts,
+  emptyText = 'Nothing published yet.',
+  id = 'writing',
+  colorway = 2,
+} = Astro.props;
+const titleId = `${id}-title`;
+const formatDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<section
+  class="writing-list"
+  id={id}
+  data-section={id}
+  data-colorway={colorway}
+  aria-labelledby={titleId}
+  data-module="writing-list"
+>
+  {kicker && <p class="writing-list__kicker">{kicker}</p>}
+  <h2 class="writing-list__title" id={titleId} data-reveal="glitch">{title}</h2>
+  {
+    sorted.length === 0 ? (
+      <p class="writing-list__empty">{emptyText}</p>
+    ) : (
+      <ol class="writing-list__posts" role="list">
+        {sorted.map((post) => (
+          <li class="writing-list__post">
+            <p class="writing-list__meta" data-reveal>
+              <time datetime={post.date}>{formatDate(post.date)}</time>
+              {post.readingTime && <span>{post.readingTime}</span>}
+            </p>
+            <div class="writing-list__body">
+              <h3 class="writing-list__name" data-reveal>
+                <a class="writing-list__link" href={post.href}>
+                  {post.title}
+                </a>
+              </h3>
+              {post.summary && (
+                <p class="writing-list__summary" data-reveal>
+                  {post.summary}
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</section>

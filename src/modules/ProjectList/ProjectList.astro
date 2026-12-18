@@ -1,0 +1,111 @@
+---
+/**
+ * ProjectList: each project is a title, one line, a mono stack and wireframe art,
+ * aligned to the grid. No cards, borders or boxes. Section root for
+ * `#projects` (colorway 1).
+ */
+import Wireframe from '../../core/wireframe/Wireframe.astro';
+import type { Shape } from '../../core/wireframe/geometry';
+import './project-list.css';
+
+export interface ProjectListItem {
+  href: string;
+  title: string;
+  summary: string;
+  role: string;
+  year: string;
+  stack: string[];
+  status?: string;
+  outcome?: string;
+  /** Cover art: a wireframe shape (decorative). */
+  art: Shape;
+  /** Accent colour for the art; defaults to alternating warm/cool. */
+  accent?: 'warm' | 'cool';
+}
+
+interface Props {
+  title: string;
+  kicker?: string;
+  projects: ProjectListItem[];
+  /** Label of the per-project link. */
+  linkLabel?: string;
+  id?: string;
+  colorway?: number;
+}
+
+const {
+  title,
+  kicker,
+  projects,
+  linkLabel = 'Read the case study',
+  id = 'projects',
+  colorway = 1,
+} = Astro.props;
+const titleId = `${id}-title`;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section
+  class="project-list"
+  id={id}
+  data-section={id}
+  data-colorway={colorway}
+  aria-labelledby={titleId}
+  data-module="project-list"
+>
+  {kicker && <p class="project-list__kicker">{kicker}</p>}
+  <h2 class="project-list__title" id={titleId} data-reveal="glitch">{title}</h2>
+  <ol class="project-list__items" role="list">
+    {
+      projects.map((project, i) => (
+        <li class="project-list__item" data-project-item>
+          <div class="project-list__meta" data-reveal>
+            <span class="project-list__index" aria-hidden="true">{pad(i + 1)}</span>
+            <dl class="project-list__facts">
+              <div class="project-list__fact">
+                <dt class="visually-hidden">Year</dt>
+                <dd>{project.year}</dd>
+              </div>
+              <div class="project-list__fact">
+                <dt class="visually-hidden">Role</dt>
+                <dd>{project.role}</dd>
+              </div>
+              {project.status && (
+                <div class="project-list__fact">
+                  <dt class="visually-hidden">Status</dt>
+                  <dd>{project.status}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+          <div class="project-list__text">
+            <h3 class="project-list__name" data-reveal>
+              <a class="project-list__link" href={project.href} data-project-title>
+                {project.title}
+              </a>
+            </h3>
+            <p class="project-list__summary" data-reveal>{project.summary}</p>
+            <ul class="project-list__stack" role="list" aria-label="Stack" data-reveal>
+              {project.stack.map((tech) => <li class="project-list__tech">{tech}</li>)}
+            </ul>
+          </div>
+          <div class="project-list__figure" data-reveal>
+            <Wireframe shape={project.art} accent={project.accent ?? (i % 2 === 0 ? 'warm' : 'cool')} />
+          </div>
+          <div class="project-list__more">
+            {project.outcome && <p class="project-list__outcome">{project.outcome}</p>}
+            <a class="project-list__cta" href={project.href}>
+              {linkLabel}
+              <span class="visually-hidden">: {project.title}</span>
+              <span class="project-list__arrow" aria-hidden="true">{'\u00a0→'}</span>
+            </a>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<script>
+  import './project-list';
+</script>

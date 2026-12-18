@@ -1,0 +1,56 @@
+/*
+ * core/wireframe: line styles for the wireframe cover art. Lines only, no
+ * fill and no background, so the shape sits directly on the page. The far
+ * side of the shape is dimmer (stone) than the near side (cream).
+ */
+@layer core {
+  .wireframe {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+
+    --wireframe-accent: var(--rust-light);
+  }
+
+  .wireframe[data-accent="cool"] {
+    --wireframe-accent: var(--aqua);
+  }
+
+  .wireframe path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .wireframe__back {
+    stroke: var(--stone);
+    stroke-opacity: 0.22;
+    stroke-width: 1;
+  }
+
+  .wireframe__mid {
+    stroke: var(--cream);
+    stroke-opacity: 0.42;
+    stroke-width: 1.1;
+  }
+
+  .wireframe__front {
+    stroke: var(--cream);
+    stroke-opacity: 0.88;
+    stroke-width: 1.35;
+  }
+
+  .wireframe__accent-back {
+    stroke: var(--wireframe-accent);
+    stroke-opacity: 0.35;
+    stroke-width: 1.2;
+  }
+
+  .wireframe__accent-front {
+    stroke: var(--wireframe-accent);
+    stroke-opacity: 0.95;
+    stroke-width: 1.8;
+  }
+}

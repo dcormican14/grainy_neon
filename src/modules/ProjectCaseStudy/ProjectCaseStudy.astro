@@ -1,0 +1,157 @@
+---
+/**
+ * ProjectCaseStudy: one project page. Title, summary, meta column, cover,
+ * then the rendered Markdown (default slot) in the reading column, and a
+ * "Next project" link. Root is `data-section="case-study"`.
+ */
+import Wireframe from '../../core/wireframe/Wireframe.astro';
+import type { Shape } from '../../core/wireframe/geometry';
+import './project-case-study.css';
+
+interface Props {
+  title: string;
+  summary: string;
+  role: string;
+  year: string;
+  stack: string[];
+  status?: string;
+  links?: { repo?: string; live?: string; announcement?: string };
+  outcome?: string;
+  /** Cover art: a wireframe shape (decorative). */
+  art: Shape;
+  /** Shader colorway 0-3; 1 and 2 switch the text accent to teal. */
+  colorway?: number;
+  next?: { title: string; href: string };
+  back?: { label: string; href: string };
+  kicker?: string;
+}
+
+const {
+  title,
+  summary,
+  role,
+  year,
+  stack,
+  status,
+  links = {},
+  outcome,
+  art,
+  colorway = 0,
+  next,
+  back = { label: 'All projects', href: '/#projects' },
+  kicker = 'Case study',
+} = Astro.props;
+
+const prettyUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+
+<article
+  class="case-study"
+  id="case-study"
+  data-section="case-study"
+  data-colorway={colorway}
+  aria-labelledby="case-study-title"
+  data-module="project-case-study"
+>
+  <header class="case-study__header">
+    <p class="case-study__kicker">
+      <a class="case-study__back" href={back.href}><span aria-hidden="true">←{' '}</span>{back.label}</a>
+      <span class="case-study__kicker-sep" aria-hidden="true">/</span>
+      <span>{kicker}</span>
+    </p>
+    <h1 class="case-study__title" id="case-study-title" data-reveal="glitch">{title}</h1>
+    <p class="case-study__summary" data-reveal>{summary}</p>
+  </header>
+
+  <dl class="case-study__facts" data-reveal>
+    <div class="case-study__fact">
+      <dt>Role</dt>
+      <dd>{role}</dd>
+    </div>
+    <div class="case-study__fact">
+      <dt>Year</dt>
+      <dd>{year}</dd>
+    </div>
+    {
+      status && (
+        <div class="case-study__fact">
+          <dt>Status</dt>
+          <dd>{status}</dd>
+        </div>
+      )
+    }
+    <div class="case-study__fact">
+      <dt>Stack</dt>
+      <dd>
+        <ul class="case-study__stack" role="list">
+          {stack.map((tech) => <li>{tech}</li>)}
+        </ul>
+      </dd>
+    </div>
+    {
+      (links.repo || links.live || links.announcement) && (
+        <div class="case-study__fact">
+          <dt>Links</dt>
+          <dd>
+            <ul class="case-study__links" role="list">
+              {links.live && (
+                <li>
+                  <a href={links.live} rel="noopener">
+                    Live site<span class="visually-hidden">: {prettyUrl(links.live)}</span>
+                  </a>
+                </li>
+              )}
+              {links.repo && (
+                <li>
+                  <a href={links.repo} rel="noopener">
+                    Source code<span class="visually-hidden">: {prettyUrl(links.repo)}</span>
+                  </a>
+                </li>
+              )}
+              {links.announcement && (
+                <li>
+                  <a href={links.announcement} rel="noopener">
+                    Announcement<span class="visually-hidden">: {prettyUrl(links.announcement)}</span>
+                  </a>
+                </li>
+              )}
+            </ul>
+          </dd>
+        </div>
+      )
+    }
+  </dl>
+
+  {
+    outcome && (
+      <div class="case-study__outcome" data-reveal>
+        <p class="case-study__outcome-label">Outcome</p>
+        <p class="case-study__outcome-text">{outcome}</p>
+      </div>
+    )
+  }
+
+  <div class="case-study__figure" data-reveal>
+    <Wireframe shape={art} accent={colorway === 1 || colorway === 2 ? 'cool' : 'warm'} />
+  </div>
+
+  <div class="case-study__prose">
+    <slot />
+  </div>
+
+  {
+    next && (
+      <nav class="case-study__next" aria-label="Next project">
+        <p class="case-study__next-label">Next project</p>
+        <a class="case-study__next-link" href={next.href} data-next-title>
+          {next.title}
+          <span class="case-study__next-arrow" aria-hidden="true">{'\u00a0→'}</span>
+        </a>
+      </nav>
+    )
+  }
+</article>
+
+<script>
+  import './project-case-study';
+</script>

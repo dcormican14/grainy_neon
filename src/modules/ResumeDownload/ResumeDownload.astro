@@ -1,0 +1,41 @@
+---
+/**
+ * ResumeDownload: a "Download PDF" action plus a link to the HTML resume.
+ * Not a section of its own: place it right after ExperienceTimeline.
+ */
+import './resume-download.css';
+
+interface Props {
+  /** URL of the PDF (served from public/). */
+  pdfHref?: string;
+  /** File name suggested to the browser for the download. */
+  fileName?: string;
+  /** URL of the HTML resume page. */
+  htmlHref?: string;
+  /** Mono label in the margin column. */
+  label?: string;
+  /** Short mono note under the actions, e.g. format details. */
+  note?: string;
+}
+
+const {
+  pdfHref = '/resume.pdf',
+  fileName = 'resume.pdf',
+  htmlHref = '/resume',
+  label = 'Resume',
+  note = 'PDF · Letter · selectable text',
+} = Astro.props;
+---
+
+<div class="resume-download" data-module="resume-download">
+  <p class="resume-download__label">{label}</p>
+  <div class="resume-download__actions" data-reveal>
+    <a class="resume-download__pdf" href={pdfHref} download={fileName} type="application/pdf">
+      Download PDF<span class="resume-download__arrow" aria-hidden="true">{'\u00a0↓'}</span>
+    </a>
+    <p class="resume-download__alt">
+      Or read it as a <a class="resume-download__html" href={htmlHref}>web page</a>.
+    </p>
+    {note && <p class="resume-download__note">{note}</p>}
+  </div>
+</div>

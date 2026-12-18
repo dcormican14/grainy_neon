@@ -1,0 +1,130 @@
+---
+/**
+ * Home page: a vertical stack of section modules. The page only places
+ * modules (and passes them content data); every module styles itself.
+ */
+import { getCollection } from 'astro:content';
+import DocumentLayout from '../layouts/DocumentLayout.astro';
+import Hero from '../modules/Hero/Hero.astro';
+import AboutBlock from '../modules/AboutBlock/AboutBlock.astro';
+import ProjectList from '../modules/ProjectList/ProjectList.astro';
+import ExperienceTimeline from '../modules/ExperienceTimeline/ExperienceTimeline.astro';
+import ResumeDownload from '../modules/ResumeDownload/ResumeDownload.astro';
+import ContactBlock from '../modules/ContactBlock/ContactBlock.astro';
+// Writing: add the import, the section below and a rail entry once there are 2-3 posts.
+// import WritingList from '../modules/WritingList/WritingList.astro';
+import profile from '../content/profile.json';
+import experience from '../content/experience.json';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const years = projects.map((p) => Number.parseInt(p.data.year, 10)).filter(Number.isFinite);
+const yearSpan = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '';
+const spokenCount = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const currentYear = new Date().getFullYear();
+const firstName = profile.name.split(' ')[0];
+---
+
+<DocumentLayout
+  title={`${profile.name}: Software engineer`}
+  description={`${profile.name}: ${profile.role} Selected projects, experience, resume and contact.`}
+>
+  <div class="home">
+    <Hero
+      name={profile.name}
+      role={profile.role}
+      kicker={`Portfolio · ${currentYear}`}
+      meta={[profile.location, profile.availability]}
+      figure={
+        projects.length > 0
+          ? {
+              value: String(projects.length).padStart(2, '0'),
+              spoken: spokenCount[projects.length] ?? String(projects.length),
+              label: `Selected projects, ${yearSpan}`,
+            }
+          : undefined
+      }
+    />
+
+    <AboutBlock
+      kicker="01 / About"
+      title="Creative ideas, engineered to ship."
+      paragraphs={profile.bio}
+      notes={[
+        { label: 'Currently', value: profile.availability },
+        { label: 'Focus', value: 'Full stack, back end and DevOps; proofs of concept to production' },
+        { label: 'Based in', value: profile.location },
+      ]}
+    />
+
+    <ProjectList
+      kicker="02 / Projects"
+      title="Selected work"
+      projects={projects.map((p) => ({
+        href: `/projects/${p.id}`,
+        title: p.data.title,
+        summary: p.data.summary,
+        role: p.data.role,
+        year: p.data.year,
+        stack: p.data.stack,
+        status: p.data.status,
+        outcome: p.data.outcome,
+        art: p.data.art,
+      }))}
+    />
+
+    <div class="home__group">
+      <ExperienceTimeline
+        kicker="03 / Experience"
+        title="Where I've worked and studied."
+        roles={experience.roles}
+        education={experience.education}
+        skills={experience.skills}
+      />
+      <ResumeDownload fileName="dylan-cormican-resume.pdf" />
+    </div>
+
+    {/*
+    <WritingList
+      kicker="04 / Writing"
+      title="Notes and write-ups"
+      posts={[{ title: 'Post title', href: '/writing/post-slug', date: '2027-01-15', summary: 'One line.' }]}
+    />
+    */}
+
+    <ContactBlock
+      kicker="04 / Contact"
+      title="Let's talk."
+      intro="Questions, ideas or just saying hello: email is the fastest way to reach me."
+      email={profile.email}
+      formEndpoint={profile.formEndpoint}
+      subject={`Hello ${firstName}`}
+      links={[
+        { label: 'GitHub', href: profile.github },
+        { label: 'LinkedIn', href: profile.linkedin },
+        { label: 'Resume (PDF)', href: '/resume.pdf' },
+      ]}
+      colophon={{
+        text: `© ${currentYear} ${profile.name} · Built with Astro, WebGL2 and plain CSS`,
+      }}
+    />
+  </div>
+</DocumentLayout>
+
+<style>
+  @layer pages {
+    /* Placement only: a vertical stack with major-section spacing. */
+    .home {
+      display: grid;
+      row-gap: var(--space-5);
+    }
+
+    /* Experience and its resume download belong together (subsection gap). */
+    .home__group {
+      display: grid;
+      row-gap: var(--space-4);
+    }
+  }
+</style>

@@ -1,0 +1,283 @@
+/*
+ * core/motion: grain dissolve, glitch reveal and glitch states.
+ * Motion API (build contract): see ./README.md.
+ *
+ * Rules (architecture doc, "Motion rules"):
+ * - Scroll reveals are CSS scroll-driven animations inside
+ *   @supports (animation-timeline: view()); without support, without JS
+ *   (no data-tier) or on the static tier, content is simply visible.
+ * - Only opacity, translate, clip-path and mask-position are animated. The
+ *   mask image itself exists only inside the keyframes, so a finished (or
+ *   never-run) reveal leaves no mask on the element: focus rings, descenders
+ *   and shadows are never clipped.
+ * - Reduced motion turns everything off (the static tier covers it; the media
+ *   queries below are a second guard). Print never sees a reveal.
+ * - Firefox needs a non-zero duration with scroll timelines, so the shorthand
+ *   uses 1ms and animation-timeline comes AFTER the shorthand (the shorthand
+ *   resets it).
+ */
+
+@layer core {
+  /* ------------------------------------------------------------------------
+   * Grain dissolve: [data-reveal] (full and lite tiers)
+   *
+   * The element resolves through rising densities: sparse grain -> dense
+   * grain -> denser grain -> solid. Six mask layers do it:
+   *   three grain tiles: fixed-size tiles of thresholded fractal noise
+   *     (feTurbulence -> alpha; different seeds and sizes), so the grain
+   *     size never depends on the element's size;
+   *   three "gates": very tall vertical gradients (1000% of the element) whose
+   *     position slides from their transparent end to their opaque end, so
+   *     the element sees a near-uniform alpha that rises from 0 to 1. Only
+   *     mask-position moves.
+   * Composite (bottom-up): ((((denser AND gate 2) OR dense) AND gate 1) OR
+   * sparse) OR solid gate. With the opacity rise, the element first shows
+   * as sparse grain, fills in with denser grain, then settles solid. The tiles drift a few pixels while resolving.
+   * --------------------------------------------------------------------- */
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      html:is([data-tier="full"], [data-tier="lite"]) [data-reveal] {
+        animation: gn-dissolve 1ms var(--ease-signal) both;
+        animation-timeline: view();
+        /* Ends by the time the element has fully entered, which is always
+           reachable, even for the last element on the page. */
+        animation-range: var(--reveal-range, entry 0% entry 100%);
+        /* Layers, top to bottom: solid gate, sparse grain, gate 1, dense
+           grain, gate 2, denser grain. */
+        mask-size: 100% 1000%, 150px 150px, 100% 1000%, 170px 170px, 100% 1000%, 130px 130px;
+        mask-repeat: no-repeat, repeat, no-repeat, repeat, no-repeat, repeat;
+        mask-composite: add, add, intersect, add, intersect, add;
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * Glitch reveal: [data-reveal="glitch"] (full tier only; lite keeps the
+   * dissolve above). The element stays hidden until it is mostly in view,
+   * then glitch-reveal.ts shows it through one glitch() burst, the same accent
+   * as the hero name. The hiding is keyed on html[data-glitch-reveal], which
+   * the script sets only once it is watching, so without JS (or if the script
+   * fails) the element is simply visible. Only opacity changes here.
+   * ------------------------------------------------------------------------ */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    html[data-tier="full"] [data-reveal="glitch"] {
+      animation: none;
+    }
+
+    html[data-tier="full"][data-glitch-reveal] [data-reveal="glitch"]:not([data-revealed]) {
+      opacity: 0;
+    }
+  }
+
+  /* The glitch slices span the element's box, so the box hugs the text
+     (one-line headings don't stretch across the grid). Applied on every
+     tier, so the layout never differs between tiers. A module can override
+     the width (module layer wins over core). */
+  [data-reveal="glitch"] {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Glitch burst: the state glitch() toggles with [data-glitching] for one
+   * 150-250 ms burst (full tier, no reduced motion; glitch.ts also checks).
+   *
+   * The real text stays in the DOM (it remains the accessible text) but is
+   * painted transparent for the burst. ::before redraws it minus two slices
+   * with a 1-2 px rust/teal channel split; ::after draws only the two slices,
+   * shifted sideways. Both copies come from data-text, inherit the element's
+   * typography, carry empty alt text (content: ... / "") so they are never
+   * announced, and end on a clean frame identical to the real text.
+   * Needs: a text-only element whose ::before/::after are otherwise unused.
+   * --------------------------------------------------------------------- */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    html[data-tier="full"] [data-glitching] {
+      --glitch-split: clamp(1px, 0.012em, 2px);
+      position: relative;
+      -webkit-text-fill-color: transparent;
+    }
+
+    html[data-tier="full"] [data-glitching]::before,
+    html[data-tier="full"] [data-glitching]::after {
+      content: attr(data-text);
+      content: attr(data-text) / "";
+      position: absolute;
+      inset: 0;
+      padding: inherit;
+      -webkit-text-fill-color: currentcolor;
+      pointer-events: none;
+      user-select: none;
+      animation-duration: var(--glitch-duration, var(--dur-glitch));
+      animation-timing-function: steps(1, jump-end);
+      animation-fill-mode: both;
+      animation-iteration-count: 1;
+    }
+
+    html[data-tier="full"] [data-glitching]::before {
+      animation-name: gn-glitch-body;
+      text-shadow:
+        calc(-1 * var(--glitch-split)) 0 var(--rust),
+        var(--glitch-split) 0 var(--teal);
+    }
+
+    html[data-tier="full"] [data-glitching]::after {
+      animation-name: gn-glitch-slices;
+      text-shadow:
+        calc(-2 * var(--glitch-split)) 0 var(--rust),
+        calc(2 * var(--glitch-split)) 0 var(--teal);
+    }
+  }
+
+  /* Second guard: reduced motion means no reveal and no glitch, whatever the tier. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+      animation: none;
+    }
+
+    [data-glitching] {
+      -webkit-text-fill-color: inherit;
+    }
+
+    [data-glitching]::before,
+    [data-glitching]::after {
+      content: none;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Keyframes (unlayered names, prefixed gn- to avoid collisions)
+ * ------------------------------------------------------------------------ */
+
+@keyframes gn-dissolve {
+  /* Gates sit at 100% (closed: transparent) or 0% (open: opaque). Each gate
+     opens over a short span and then holds, so the density steps up like a
+     dither instead of fading. The grain tiles drift while resolving. */
+  /* nothing */
+  0% {
+    opacity: 0;
+    translate: 0 var(--dissolve-distance);
+    mask-image:
+      linear-gradient(to top, transparent 10%, #000 90%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 0 0 0 -8.1'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23g)'/%3E%3C/svg%3E"),
+      linear-gradient(to top, transparent 10%, #000 90%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 0 0 0 -7.5'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23g)'/%3E%3C/svg%3E"),
+      linear-gradient(to top, transparent 10%, #000 90%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 0 0 0 -7'/%3E%3C/filter%3E%3Crect width='130' height='130' filter='url(%23g)'/%3E%3C/svg%3E");
+    mask-position: 0 100%, 0px 0px, 0 100%, 0px 0px, 0 100%, 0px 0px;
+  }
+
+  /* sparse grain */
+  16% {
+    opacity: 1;
+    mask-position: 0 100%, 5px 9px, 0 100%, -3px 6px, 0 100%, 4px -7px;
+  }
+
+  30% {
+    mask-position: 0 100%, 10px 17px, 0 100%, -6px 12px, 0 100%, 8px -14px;
+  }
+
+  /* dense grain */
+  38% {
+    mask-position: 0 100%, 13px 22px, 0 0, -8px 15px, 0 100%, 10px -17px;
+  }
+
+  54% {
+    mask-position: 0 100%, 18px 31px, 0 0, -12px 21px, 0 100%, 15px -25px;
+  }
+
+  /* denser grain */
+  62% {
+    mask-position: 0 100%, 21px 36px, 0 0, -13px 25px, 0 0, 17px -28px;
+  }
+
+  80% {
+    mask-position: 0 100%, 27px 47px, 0 0, -17px 32px, 0 0, 22px -37px;
+  }
+
+  /* solid */
+  94% {
+    opacity: 1;
+    translate: 0 0;
+    mask-position: 0 0, 32px 55px, 0 0, -20px 37px, 0 0, 26px -43px;
+  }
+
+  98% {
+    opacity: 1;
+    translate: 0 0;
+    mask-image:
+      linear-gradient(to top, transparent 10%, #000 90%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 0 0 0 -8.1'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23g)'/%3E%3C/svg%3E"),
+      linear-gradient(to top, transparent 10%, #000 90%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 0 0 0 -7.5'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23g)'/%3E%3C/svg%3E"),
+      linear-gradient(to top, transparent 10%, #000 90%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 0 0 0 -7'/%3E%3C/filter%3E%3Crect width='130' height='130' filter='url(%23g)'/%3E%3C/svg%3E");
+    mask-position: 0 0, 33px 57px, 0 0, -21px 39px, 0 0, 27px -45px;
+  }
+
+  /* 100% has no mask-image: the underlying value (none) takes over, so the
+     finished element carries no mask at all. */
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/*
+ * Glitch slices. Each keyframe is one discrete state (steps(1, jump-end)):
+ * four displaced states, then a clean settle at 80-100%.
+ * ::before = full text minus slices A and B (even-odd polygon: outer box with
+ * the two bands cut out); ::after = slices A and B only, shifted sideways.
+ */
+@keyframes gn-glitch-body {
+  0% {
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 14%, 100% 14%, 100% 27%, 0 27%, 0 14%, 0 58%, 100% 58%, 100% 66%, 0 66%, 0 58%);
+  }
+
+  22% {
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 8%, 100% 8%, 100% 13%, 0 13%, 0 8%, 0 41%, 100% 41%, 100% 55%, 0 55%, 0 41%);
+  }
+
+  42% {
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 28%, 100% 28%, 100% 34%, 0 34%, 0 28%, 0 66%, 100% 66%, 100% 80%, 0 80%, 0 66%);
+  }
+
+  62% {
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 47%, 100% 47%, 100% 51%, 0 51%, 0 47%, 0 86%, 100% 86%, 100% 92%, 0 92%, 0 86%);
+  }
+
+  80%,
+  100% {
+    clip-path: none;
+    text-shadow: none;
+  }
+}
+
+@keyframes gn-glitch-slices {
+  0% {
+    clip-path: polygon(0 14%, 100% 14%, 100% 27%, 0 27%, 0 58%, 100% 58%, 100% 66%, 0 66%);
+    translate: 0.05em 0;
+  }
+
+  22% {
+    clip-path: polygon(0 8%, 100% 8%, 100% 13%, 0 13%, 0 41%, 100% 41%, 100% 55%, 0 55%);
+    translate: -0.07em 0;
+  }
+
+  42% {
+    clip-path: polygon(0 28%, 100% 28%, 100% 34%, 0 34%, 0 66%, 100% 66%, 100% 80%, 0 80%);
+    translate: 0.035em 0;
+  }
+
+  62% {
+    clip-path: polygon(0 47%, 100% 47%, 100% 51%, 0 51%, 0 86%, 100% 86%, 100% 92%, 0 92%);
+    translate: -0.02em 0;
+  }
+
+  80%,
+  100% {
+    clip-path: inset(50% 0 50% 0);
+    translate: 0 0;
+    text-shadow: none;
+  }
+}

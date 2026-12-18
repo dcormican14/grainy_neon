@@ -1,0 +1,103 @@
+---
+/**
+ * /dev/og: the Open Graph card (1200 x 630). noindex, never linked.
+ *
+ * scripts/build-og-image.mjs opens this page at 1200 x 630 with `?tier=static`
+ * (one frozen, deterministic WebGL frame of the real background, colorway 0)
+ * and screenshots it to public/og-image.png. Run `npm run og:image` after
+ * changing the name or role in src/content/profile.json.
+ *
+ * Standalone on purpose: no loader, rail or motion toggle, just the tokens,
+ * the background core service and the type.
+ */
+import '../../styles/base.css';
+import '../../styles/tokens.css';
+import { TIER_SCRIPT } from '../../core/capabilities';
+import Background from '../../core/background/Background.astro';
+import profile from '../../content/profile.json';
+
+const host = new URL(profile.github).host + new URL(profile.github).pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1200" />
+    <script is:inline set:html={TIER_SCRIPT}></script>
+    <style is:inline>@layer reset, tokens, base, core, modules, pages, utilities;</style>
+    <meta name="robots" content="noindex" />
+    <title>Open Graph card (dev)</title>
+    <link rel="preload" href="/fonts/figtree-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <Background />
+    <main class="og" data-og>
+      <p class="og__kicker">Portfolio · {new Date().getFullYear()}</p>
+      <h1 class="og__name">{profile.name}</h1>
+      <p class="og__role">{profile.role}</p>
+      <p class="og__url">{host}</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  @layer pages {
+    .og {
+      /* Same grid as the site, so the text sits in the shader's quiet zone
+         (columns 1-9) and the glow lights columns 10-12. */
+      display: grid;
+      grid-template-columns: var(--grid-columns);
+      grid-template-rows: auto 1fr auto auto auto;
+      column-gap: var(--grid-gutter);
+      block-size: 630px;
+      inline-size: 1200px;
+      overflow: hidden;
+      padding-inline: var(--page-margin-start) var(--page-margin-end);
+      padding-block: 56px;
+    }
+
+    .og > * {
+      grid-column: 1 / 10;
+    }
+
+    .og__kicker,
+    .og__url {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: var(--fw-meta);
+      letter-spacing: var(--tracking-meta);
+      text-transform: var(--tt-meta);
+      color: var(--stone);
+    }
+
+    .og__name {
+      grid-row: 3;
+      font-size: 148px;
+      font-weight: var(--fw-hero);
+      letter-spacing: var(--tracking-hero);
+      line-height: 0.88;
+      color: var(--cream);
+      inline-size: min-content;
+    }
+
+    .og__role {
+      grid-row: 4;
+      margin-block-start: 28px;
+      max-inline-size: 30ch;
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: var(--tracking-h2);
+      line-height: var(--lh-heading);
+      color: var(--cream);
+      text-wrap: balance;
+    }
+
+    .og__url {
+      grid-row: 5;
+      margin-block-start: 28px;
+      color: var(--rust-light);
+      text-transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,181 @@
+/*
+ * Loader. BEM prefix `.loader`. Theming hooks: `--loader-*` below.
+ *
+ * Safari: the loader is a full-screen fixed overlay, so it is a bar-tint
+ * source. It is opaque --ink while visible and ends with `display: none`
+ * (iOS 27 keeps an overlay's tint if it only fades to opacity 0).
+ */
+@layer modules {
+  .loader {
+    --loader-bg: var(--ink);
+    --loader-color: var(--cream);
+    --loader-muted: var(--stone);
+    --loader-accent: var(--rust-light);
+    --loader-duration: var(--dur-dissolve);
+    --loader-quiet-duration: 200ms;
+    --loader-grain-size: 180px;
+
+    position: fixed;
+    z-index: var(--z-loader);
+    inset: 0 auto auto 0;
+    inline-size: 100%;
+    block-size: 100lvh;
+    display: grid;
+    /* Anchored from the top, not centred: a centred block moves when the fonts
+       swap in or the readout changes width, which Lighthouse counted as a
+       layout shift (CLS 0.074). A top-anchored block only grows downward. */
+    align-items: start;
+    padding-inline: var(--page-margin-start) var(--page-margin-end);
+    padding-block: max(var(--space-3), env(safe-area-inset-top)) max(var(--space-3), env(safe-area-inset-bottom));
+    background-color: var(--loader-bg);
+    color: var(--loader-color);
+    /* Fail-safe if the loader script never runs: get out of the way anyway. */
+    animation: loader-failsafe 0s linear 4s forwards;
+  }
+
+  /* Never without JS, never on a repeat visit in the same session. */
+  html:not(.js) .loader,
+  html.loaded .loader {
+    display: none;
+  }
+
+  .loader__inner {
+    display: grid;
+    gap: var(--space-3);
+    /* Optical: a two-line name block sits a little above centre. */
+    margin-block-start: max(0px, calc(46lvh - 0.95 * var(--fs-hero) - 1.5rem));
+  }
+
+  .loader__name {
+    font-size: var(--fs-hero);
+    font-weight: var(--fw-hero);
+    letter-spacing: var(--tracking-hero);
+    line-height: var(--lh-display);
+    text-wrap: balance;
+  }
+
+  .loader__readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1ch;
+    row-gap: 0.25rem;
+    color: var(--loader-muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-meta);
+    letter-spacing: var(--tracking-meta);
+    line-height: var(--lh-meta);
+    text-transform: var(--tt-meta);
+  }
+
+  .loader__status {
+    color: var(--loader-color);
+  }
+
+  .loader__sep {
+    opacity: 0.6;
+  }
+
+  .loader__signal {
+    transition: color 160ms var(--ease-signal);
+  }
+
+  .loader__signal[data-state="done"] {
+    color: var(--loader-color);
+  }
+
+  .loader__signal {
+    display: inline-flex;
+    gap: 0.6ch;
+  }
+
+  /* The mark sits outside the glitched label (glitch() owns its pseudo-elements). */
+  .loader__signal-mark:empty::after {
+    content: "··";
+    opacity: 0.6;
+  }
+
+  .loader__signal[data-state="done"] .loader__signal-mark::after {
+    content: "ok";
+    opacity: 1;
+    color: var(--loader-accent);
+  }
+
+  .loader__signal[data-state="skipped"] .loader__signal-mark::after {
+    content: "--";
+  }
+
+  .loader[data-phase="exit"] .loader__status {
+    color: var(--loader-accent);
+  }
+
+  /* -------------------------------------------------------------------------
+   * Exit: grain dissolve. Three mask layers, composited bottom-up:
+   *   L3 a wide ramp running ahead of L1,
+   *   L2 a grain tile intersected with L3 (the grainy front),
+   *   L1 a solid sweep gradient added on top.
+   * Only mask-position moves (plus opacity and a small drift), so the solid
+   * area recedes upward through grain across the whole viewport and leaves
+   * nothing behind; the opacity fade in the last stretch guarantees empty.
+   * ----------------------------------------------------------------------- */
+  .loader--dissolve {
+    pointer-events: none;
+    mask-image:
+      linear-gradient(to bottom, #000 34%, transparent 58%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 0 0 0 -1.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+      linear-gradient(to bottom, #000 42%, transparent 66%);
+    mask-size:
+      100% 300%,
+      var(--loader-grain-size) var(--loader-grain-size),
+      100% 300%;
+    mask-repeat: no-repeat, repeat, no-repeat;
+    mask-position: 0 0%, 0 0, 0 0%;
+    mask-composite: add, intersect, add;
+    animation: loader-dissolve var(--loader-duration) var(--ease-signal) forwards;
+  }
+
+  .loader--dissolve .loader__inner {
+    animation: loader-drift var(--loader-duration) var(--ease-signal) forwards;
+  }
+
+  /* Reduced motion and the static tier: a plain 200 ms fade. */
+  .loader--fade {
+    pointer-events: none;
+    animation: loader-fade var(--loader-quiet-duration) linear forwards;
+  }
+
+  @keyframes loader-dissolve {
+    0% {
+      mask-position: 0 0%, 0 0, 0 0%;
+      opacity: 1;
+    }
+    55% {
+      opacity: 1;
+    }
+    100% {
+      mask-position: 0 100%, 0 0, 0 100%;
+      opacity: 0;
+    }
+  }
+
+  @keyframes loader-drift {
+    to {
+      opacity: 0.85;
+      transform: translateY(calc(-1 * var(--dissolve-distance)));
+    }
+  }
+
+  @keyframes loader-fade {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes loader-failsafe {
+    to {
+      visibility: hidden;
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,24 @@
+---
+/**
+ * Motion: loads the motion stylesheet (grain dissolve for [data-reveal],
+ * glitch reveal for [data-reveal="glitch"], glitch states for
+ * [data-glitching]) globally, plus two small scripts: the glitch reveal, and a
+ * guard that keeps reveals near the end of a page from being stuck
+ * part-revealed. Renders no markup.
+ *
+ * glitch() is imported by the modules that use it:
+ *   import { glitch } from '../../core/motion/glitch';
+ *
+ * Including <Motion /> twice is harmless (Astro bundles the script once per
+ * page and both scripts are idempotent).
+ */
+import './motion.css';
+---
+
+<script>
+  import { initGlitchReveal } from './glitch-reveal';
+  import { initRevealGuard } from './reveal-guard';
+
+  initGlitchReveal();
+  initRevealGuard();
+</script>

@@ -1,0 +1,354 @@
+---
+/**
+ * /dev/shader: test bench for core/background (Phase 1 spike). noindex, never
+ * linked from the site.
+ *
+ * - Renders <Background /> itself (if the layout renders it too, background.ts
+ *   keeps one instance).
+ * - Long dummy text placed on the real grid tokens: stone meta in columns 1-3,
+ *   cream body in 4-9, big cream openers across the full width.
+ * - An inline dev-only scroll simulator dispatches site:scroll and
+ *   site:section-change (it switches itself off as soon as the real scroll
+ *   service dispatches site:scroll).
+ * - A dev panel can force colorways,
+ *   fake a fast scroll and hide the text (for contrast sampling).
+ */
+import DocumentLayout from '../../layouts/DocumentLayout.astro';
+import Background from '../../core/background/Background.astro';
+
+const SECTIONS = [
+  { id: 'about', colorway: 0, title: 'About', meta: ['Based in Somewhere', 'Open to work', '2026'] },
+  { id: 'projects', colorway: 1, title: 'Projects', meta: ['Astro · WebGL2', 'TypeScript', 'GLSL'] },
+  { id: 'experience', colorway: 2, title: 'Experience', meta: ['2024 — now', 'Software engineer', 'Remote'] },
+  { id: 'contact', colorway: 3, title: 'Contact', meta: ['hello@example.com', 'GitHub', 'LinkedIn'] },
+];
+
+const PARAGRAPHS = [
+  'Signal resolves out of noise. This paragraph is placeholder copy at a realistic measure, set in the body column so the quiet zone can be judged against real line lengths, real weights and real leading rather than a lorem block floating in the middle of nowhere.',
+  'The background behind this text must stay dark enough for the secondary stone colour to keep a 4.5:1 contrast ratio. Heat is pushed past the end of the body column and into the far-left strip around the rail, where nothing needs to be read.',
+  'Links such as <a href="#top">this rust-light link</a> share the same budget as stone text. Scroll quickly to raise the grain and warp, then stop and watch the field settle back to its slow ambient drift over the next second or so.',
+  'A second paragraph block keeps the page long enough to scroll through every colorway. Each section root carries data-section and data-colorway, and the simulated scroll spy reports whichever section crosses the middle of the viewport.',
+];
+---
+
+<DocumentLayout title="Shader bench (dev)" description="core/background test bench" noindex>
+  <Background />
+
+  <section id="top" class="bench-hero" data-section="top" data-colorway="0" aria-labelledby="top-title">
+    <p class="bench-meta bench-hero__kicker">core/background · /dev/shader</p>
+    <h1 id="top-title" class="bench-hero__name">Dylan Cormican</h1>
+    <p class="bench-hero__dek">
+      Software engineer building quiet interfaces over loud light. This is placeholder hero copy in cream,
+      set at body size across the reading column.
+    </p>
+  </section>
+
+  {
+    SECTIONS.map((s) => (
+      <section
+        id={s.id}
+        class="bench-section"
+        data-section={s.id}
+        data-colorway={s.colorway}
+        aria-labelledby={`${s.id}-title`}
+      >
+        <h2 id={`${s.id}-title`} class="bench-section__opener">
+          {s.title} <span class="bench-section__cw">colorway {s.colorway}</span>
+        </h2>
+        {[0, 1, 2].map((block) => (
+          <div class="bench-section__row">
+            <ul class="bench-meta bench-section__meta" role="list">
+              {s.meta.map((m) => (
+                <li>{m}</li>
+              ))}
+              <li>Block {block + 1}</li>
+            </ul>
+            <div class="bench-section__body">
+              <h3 class="bench-section__title">
+                {s.title} item {block + 1}: a project or role title
+              </h3>
+              {PARAGRAPHS.map((p) => (
+                <p set:html={p} />
+              ))}
+              <p class="bench-section__stone">
+                Secondary stone text, the strictest contrast case: captions, dates and metadata in the body column
+                sit here and must keep 4.5:1 against the brightest pixel behind them.
+              </p>
+            </div>
+          </div>
+        ))}
+      </section>
+    ))
+  }
+
+  <aside class="bench-panel" aria-label="Background dev panel" data-bench-panel>
+    <p class="bench-meta">Background bench</p>
+    <div class="bench-panel__row">
+      <button type="button" data-bench="burst">Fast scroll</button>
+      <button type="button" data-bench="text">Hide text</button>
+    </div>
+    <div class="bench-panel__row">
+      <button type="button" data-bench-colorway="0">cw 0</button>
+      <button type="button" data-bench-colorway="1">cw 1</button>
+      <button type="button" data-bench-colorway="2">cw 2</button>
+      <button type="button" data-bench-colorway="3">cw 3</button>
+    </div>
+    <output class="bench-meta bench-panel__out" data-bench-out>waiting…</output>
+  </aside>
+
+  {/* Dev-only scroll-service simulator + panel wiring. */}
+  <script is:inline>
+    (function () {
+      var d = document;
+      var sim = true;
+      var lastY = window.scrollY;
+      var lastT = performance.now();
+
+      // Turn the simulator off if the real scroll service is present.
+      d.addEventListener('site:scroll', function (e) {
+        if (!e.detail || e.detail.source !== 'dev-sim') sim = false;
+      });
+      d.addEventListener('site:section-change', function (e) {
+        if (!e.detail || e.detail.source !== 'dev-sim') sim = false;
+      });
+
+      function progress() {
+        var max = d.documentElement.scrollHeight - window.innerHeight;
+        return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      }
+      function sendScroll(velocity) {
+        d.dispatchEvent(
+          new CustomEvent('site:scroll', { detail: { progress: progress(), velocity: velocity, source: 'dev-sim' } })
+        );
+      }
+      window.addEventListener(
+        'scroll',
+        function () {
+          if (!sim) return;
+          var now = performance.now();
+          var y = window.scrollY;
+          var dt = Math.max(1, now - lastT);
+          var v = ((y - lastY) / dt) * 1000;
+          lastY = y;
+          lastT = now;
+          sendScroll(v);
+        },
+        { passive: true }
+      );
+
+      var io = new IntersectionObserver(
+        function (entries) {
+          if (!sim) return;
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            var el = en.target;
+            d.dispatchEvent(
+              new CustomEvent('site:section-change', {
+                detail: { id: el.dataset.section, colorway: Number(el.dataset.colorway) || 0, source: 'dev-sim' },
+              })
+            );
+          });
+        },
+        { rootMargin: '-45% 0px -54% 0px' }
+      );
+      d.querySelectorAll('[data-section]').forEach(function (el) {
+        io.observe(el);
+      });
+
+      // Panel.
+      var out = d.querySelector('[data-bench-out]');
+      var state = 'none';
+      d.addEventListener('site:background-state', function (e) {
+        state = JSON.stringify(e.detail);
+      });
+      d.querySelector('[data-bench-panel]').addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) return;
+        var act = b.getAttribute('data-bench');
+        var cw = b.getAttribute('data-bench-colorway');
+        if (act === 'burst') {
+          var n = 0;
+          var id = setInterval(function () {
+            sendScroll(4200 * (n % 2 ? 1 : 0.9));
+            if (++n > 20) clearInterval(id);
+          }, 16);
+        } else if (act === 'text') {
+          d.documentElement.toggleAttribute('data-bench-hide-text');
+        } else if (cw !== null) {
+          d.dispatchEvent(
+            new CustomEvent('site:section-change', { detail: { id: 'bench', colorway: Number(cw), source: 'dev-sim' } })
+          );
+        }
+      });
+
+      // Rough frame timing readout (rAF intervals over the last second).
+      var frames = [];
+      var prev = 0;
+      function loop(t) {
+        if (prev) frames.push(t - prev);
+        prev = t;
+        if (frames.length > 60) frames.shift();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+      setInterval(function () {
+        if (!out || !frames.length) return;
+        var avg =
+          frames.reduce(function (a, b) {
+            return a + b;
+          }, 0) / frames.length;
+        out.textContent =
+          'tier ' +
+          d.documentElement.dataset.tier +
+          ' · bg ' +
+          (d.documentElement.dataset.background || '–') +
+          ' · rAF ' +
+          avg.toFixed(1) +
+          'ms · ' +
+          state;
+      }, 500);
+    })();
+  </script>
+</DocumentLayout>
+
+<style>
+  @layer pages {
+    :global(html[data-bench-hide-text] main) {
+      visibility: hidden;
+    }
+
+    .bench-meta {
+      font-family: var(--font-mono);
+      font-size: var(--fs-meta);
+      font-weight: var(--fw-meta);
+      letter-spacing: var(--tracking-meta);
+      text-transform: var(--tt-meta);
+      line-height: var(--lh-meta);
+      color: var(--stone);
+    }
+
+    .bench-hero,
+    .bench-section,
+    .bench-section__row {
+      display: grid;
+      grid-template-columns: var(--grid-columns);
+      column-gap: var(--grid-gutter);
+    }
+
+    .bench-hero,
+    .bench-section {
+      padding-inline: var(--page-margin-start) var(--page-margin-end);
+    }
+
+    .bench-hero {
+      min-block-size: 100svh;
+      align-content: center;
+      row-gap: var(--space-2);
+    }
+
+    .bench-hero__kicker {
+      grid-column: var(--col-meta);
+    }
+
+    .bench-hero__name {
+      grid-column: var(--col-opener);
+      font-size: var(--fs-hero);
+      font-weight: var(--fw-hero);
+      letter-spacing: var(--tracking-hero);
+      line-height: var(--lh-display);
+    }
+
+    .bench-hero__dek {
+      grid-column: var(--col-body);
+      max-inline-size: var(--measure);
+    }
+
+    .bench-section {
+      padding-block: var(--space-5) 0;
+      row-gap: var(--space-4);
+    }
+
+    .bench-section__opener {
+      grid-column: var(--col-opener);
+      font-size: var(--fs-h1);
+      font-weight: var(--fw-h1);
+      letter-spacing: var(--tracking-h1);
+      line-height: var(--lh-display);
+    }
+
+    .bench-section__cw {
+      font-family: var(--font-mono);
+      font-size: var(--fs-meta);
+      font-weight: var(--fw-meta);
+      letter-spacing: var(--tracking-meta);
+      color: var(--stone);
+      vertical-align: middle;
+    }
+
+    .bench-section__row {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      row-gap: var(--space-2);
+    }
+
+    .bench-section__meta {
+      grid-column: var(--col-meta);
+      display: grid;
+      align-content: start;
+      gap: var(--space-1);
+    }
+
+    .bench-section__body {
+      grid-column: var(--col-body);
+      max-inline-size: var(--measure);
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .bench-section__title {
+      font-size: var(--fs-h2);
+      font-weight: var(--fw-h2);
+      letter-spacing: var(--tracking-h2);
+      line-height: var(--lh-heading);
+    }
+
+    .bench-section__stone {
+      color: var(--stone);
+    }
+
+    .bench-panel {
+      position: fixed;
+      inset-block-start: max(1rem, env(safe-area-inset-top));
+      inset-inline-end: max(1rem, env(safe-area-inset-right));
+      z-index: var(--z-toggle);
+      display: grid;
+      gap: var(--space-1);
+      max-inline-size: 22rem;
+      padding: var(--space-1);
+      background-color: var(--ink);
+      font-size: var(--fs-meta);
+    }
+
+    .bench-panel__row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+
+    .bench-panel button {
+      font: inherit;
+      font-family: var(--font-mono);
+      color: var(--ink);
+      background: var(--teal-light);
+      border: 0;
+      padding: 0.25rem 0.5rem;
+      cursor: pointer;
+    }
+
+    .bench-panel__out {
+      display: block;
+      text-transform: none;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

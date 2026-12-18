@@ -1,0 +1,352 @@
+@layer modules {
+  .case-study {
+    /* Theming hooks */
+    --case-study-accent: var(--rust-light);
+    --case-study-code-bg: color-mix(in oklch, var(--ink), var(--cream) 6%);
+    --case-study-lead-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+    --case-study-ratio: 16 / 10;
+
+    display: grid;
+    grid-template-columns: var(--grid-columns);
+    column-gap: var(--grid-gutter);
+    align-items: start;
+    padding-inline: var(--page-margin-start) var(--page-margin-end);
+    padding-block: max(var(--space-4), env(safe-area-inset-top)) calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+
+  /* One accent per view: cool colorways use teal text accents. */
+  .case-study[data-colorway="1"],
+  .case-study[data-colorway="2"] {
+    --case-study-accent: var(--teal-light);
+  }
+
+  .case-study__kicker,
+  .case-study__facts dt,
+  .case-study__facts dd,
+  .case-study__outcome-label,
+  .case-study__next-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: var(--tt-meta);
+    line-height: var(--lh-meta);
+    color: var(--stone);
+  }
+
+  /* ---- Header ---------------------------------------------------------- */
+  .case-study__header {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    margin-block-end: var(--space-4);
+  }
+
+  .case-study__kicker {
+    grid-column: var(--col-opener);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-block-end: var(--space-3);
+  }
+
+  .case-study__back {
+    color: var(--case-study-accent);
+  }
+
+  .case-study__title {
+    grid-column: var(--col-opener);
+    max-inline-size: 16ch;
+    font-size: var(--fs-h1);
+    font-weight: var(--fw-h1);
+    letter-spacing: var(--tracking-h1);
+    line-height: var(--lh-display);
+    color: var(--cream);
+  }
+
+  .case-study__summary {
+    grid-column: var(--col-body);
+    margin-block-start: var(--space-3);
+    max-inline-size: 36ch;
+    font-size: var(--case-study-lead-size);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--cream);
+  }
+
+  /* ---- Facts (margin column) ------------------------------------------ */
+  .case-study__facts {
+    grid-column: var(--col-meta);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-3) var(--grid-gutter);
+    margin-block-end: var(--space-4);
+  }
+
+  .case-study__facts dd {
+    margin-block-start: var(--space-1);
+    color: var(--cream);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .case-study__facts dt {
+    color: var(--case-study-accent);
+  }
+
+  .case-study__stack,
+  .case-study__links {
+    display: grid;
+    gap: 0.15em;
+  }
+
+  .case-study__links a {
+    color: var(--case-study-accent);
+  }
+
+  /* ---- Outcome and cover ---------------------------------------------- */
+  .case-study__outcome {
+    grid-column: var(--col-body);
+    margin-block-end: var(--space-4);
+  }
+
+  .case-study__outcome-text {
+    margin-block-start: var(--space-1);
+    font-size: var(--fs-h2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-h2);
+    line-height: 1.2;
+    color: var(--cream);
+    text-wrap: balance;
+  }
+
+  /* Cover art: a transparent wireframe (core/wireframe), no box. */
+  .case-study__figure {
+    grid-column: var(--col-wide);
+    margin-block-end: var(--space-4);
+    aspect-ratio: var(--case-study-ratio);
+  }
+
+  /* ---- Prose (rendered Markdown). The reset zeroes margins, so flow
+     spacing is added here. ------------------------------------------- */
+  .case-study__prose {
+    grid-column: var(--col-body);
+    max-inline-size: var(--measure);
+    min-inline-size: 0;
+    color: var(--cream);
+  }
+
+  .case-study__prose > * + * {
+    margin-block-start: var(--space-2);
+  }
+
+  .case-study__prose > h2 {
+    margin-block-start: var(--space-4);
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-h2);
+    letter-spacing: var(--tracking-h2);
+    line-height: var(--lh-heading);
+  }
+
+  .case-study__prose > h2:first-child {
+    margin-block-start: 0;
+  }
+
+  .case-study__prose > h3 {
+    margin-block-start: var(--space-3);
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: var(--lh-heading);
+  }
+
+  .case-study__prose > h4 {
+    margin-block-start: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: var(--tt-meta);
+    color: var(--stone);
+  }
+
+  .case-study__prose > h2 + *,
+  .case-study__prose > h3 + *,
+  .case-study__prose > h4 + * {
+    margin-block-start: var(--space-2);
+  }
+
+  .case-study__prose a {
+    color: var(--case-study-accent);
+  }
+
+  .case-study__prose strong {
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  .case-study__prose ul,
+  .case-study__prose ol {
+    padding-inline-start: 1.4em;
+  }
+
+  .case-study__prose li + li {
+    margin-block-start: var(--space-1);
+  }
+
+  .case-study__prose li > ul,
+  .case-study__prose li > ol {
+    margin-block-start: var(--space-1);
+  }
+
+  .case-study__prose ul > li::marker {
+    content: "–  ";
+    color: var(--case-study-accent);
+  }
+
+  .case-study__prose ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--case-study-accent);
+  }
+
+  .case-study__prose blockquote {
+    padding-inline-start: var(--space-3);
+    font-size: var(--case-study-lead-size);
+    line-height: 1.4;
+    color: var(--cream);
+  }
+
+  .case-study__prose :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background-color: var(--case-study-code-bg);
+    font-size: 0.875em;
+  }
+
+  /* Code blocks: the only place a tinted background is used. astro.config.mjs
+     sets Shiki's `css-variables` theme, so the inline styles Shiki writes are
+     `var(--astro-code-*)`; they are mapped to the palette here (no !important).
+     One accent per view: keywords and constants use the case-study accent. */
+  .case-study__prose {
+    --astro-code-background: var(--case-study-code-bg);
+    --astro-code-foreground: var(--cream);
+    --astro-code-token-keyword: var(--case-study-accent);
+    --astro-code-token-constant: var(--case-study-accent);
+    --astro-code-token-string: color-mix(in oklch, var(--cream) 78%, var(--case-study-accent));
+    --astro-code-token-string-expression: color-mix(in oklch, var(--cream) 78%, var(--case-study-accent));
+    --astro-code-token-comment: var(--stone);
+    --astro-code-token-function: var(--cream);
+    --astro-code-token-parameter: var(--cream);
+    --astro-code-token-punctuation: var(--stone);
+    --astro-code-token-link: var(--case-study-accent);
+  }
+
+  .case-study__prose pre {
+    margin-block: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    overflow-x: auto;
+    border-radius: 8px;
+    background-color: var(--case-study-code-bg);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    tab-size: 2;
+  }
+
+  .case-study__prose pre code {
+    font-size: inherit;
+  }
+
+  .case-study__prose img {
+    border-radius: 2px;
+  }
+
+  .case-study__prose hr {
+    /* No rules: a thematic break is just space. */
+    border: 0;
+    margin-block: var(--space-4);
+  }
+
+  /* ---- Next project --------------------------------------------------- */
+  .case-study__next {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    margin-block-start: var(--space-5);
+  }
+
+  .case-study__next-label {
+    grid-column: var(--col-opener);
+    margin-block-end: var(--space-2);
+  }
+
+  .case-study__next-link {
+    grid-column: var(--col-opener);
+    justify-self: start;
+    font-size: var(--fs-h1);
+    font-weight: var(--fw-h1);
+    letter-spacing: var(--tracking-h1);
+    line-height: var(--lh-display);
+    color: var(--cream);
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.04em;
+    text-underline-offset: 0.12em;
+    text-decoration-color: var(--case-study-accent);
+    transition: color 200ms var(--ease-signal);
+  }
+
+  .case-study__next-link:hover,
+  .case-study__next-link:focus-visible {
+    color: var(--case-study-accent);
+  }
+
+  .case-study__next-arrow {
+    display: inline-block;
+    transition: transform 300ms var(--ease-signal);
+  }
+
+  .case-study__next-link:hover .case-study__next-arrow {
+    transform: translateX(0.15em);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case-study__next-link,
+    .case-study__next-arrow {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .case-study__facts {
+      grid-row: 2 / span 3;
+      grid-template-columns: 1fr;
+      margin-block-end: 0;
+      padding-inline-end: var(--space-2);
+    }
+
+    .case-study__outcome {
+      grid-row: 2;
+    }
+
+    .case-study__figure {
+      grid-row: 3;
+    }
+
+    .case-study__prose {
+      grid-row: 4;
+    }
+
+    .case-study__facts {
+      position: sticky;
+      inset-block-start: var(--space-3);
+    }
+  }
+
+  /* Phones: the page ends with the Next project link, which must scroll clear
+     of the floating rail toggle and motion toggle (bottom corners). */
+  @media (max-width: 767.98px) {
+    .case-study {
+      padding-block-end: calc(var(--rail-size) + var(--space-4) + max(var(--rail-inset), env(safe-area-inset-bottom)));
+    }
+  }
+}

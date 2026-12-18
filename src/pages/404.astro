@@ -1,0 +1,97 @@
+---
+/**
+ * 404: a big numeral as a graphic, one line and a way home.
+ */
+import DocumentLayout from '../layouts/DocumentLayout.astro';
+---
+
+<DocumentLayout title="Page not found · Dylan Cormican" description="This page doesn't exist." noindex railVariant="case-study">
+  <section class="not-found" aria-labelledby="not-found-title">
+    <p class="not-found__kicker">Error 404</p>
+    <p class="not-found__numeral" aria-hidden="true">404</p>
+    <h1 class="not-found__title" id="not-found-title" data-reveal>This page drifted off the map.</h1>
+    <p class="not-found__text" data-reveal>
+      The link may be old, or the address mistyped. Everything else is still where it was.
+    </p>
+    <p class="not-found__actions" data-reveal>
+      <a class="not-found__home" href="/">Back to the start<span aria-hidden="true">{'\u00a0→'}</span></a>
+      <a class="not-found__alt" href="/#projects">See the projects</a>
+    </p>
+  </section>
+</DocumentLayout>
+
+<style>
+  @layer pages {
+    .not-found {
+      display: grid;
+      grid-template-columns: var(--grid-columns);
+      grid-template-rows: auto 1fr auto auto auto;
+      column-gap: var(--grid-gutter);
+      min-block-size: 100svh;
+      padding-inline: var(--page-margin-start) var(--page-margin-end);
+      padding-block: max(var(--space-3), env(safe-area-inset-top)) calc(var(--space-4) + env(safe-area-inset-bottom));
+    }
+
+    .not-found > * {
+      grid-column: var(--col-opener);
+    }
+
+    .not-found__kicker,
+    .not-found__alt {
+      font-family: var(--font-mono);
+      font-size: var(--fs-meta);
+      font-weight: var(--fw-meta);
+      letter-spacing: var(--tracking-meta);
+      text-transform: var(--tt-meta);
+      line-height: var(--lh-meta);
+      color: var(--stone);
+    }
+
+    .not-found__numeral {
+      align-self: center;
+      font-size: clamp(9rem, 38vw, 30rem);
+      font-weight: var(--fw-hero);
+      letter-spacing: -0.045em;
+      line-height: 0.8;
+      color: var(--rust);
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .not-found__title {
+      margin-block-start: var(--space-3);
+      max-inline-size: 16ch;
+      font-size: var(--fs-h1);
+      font-weight: var(--fw-h1);
+      letter-spacing: var(--tracking-h1);
+      line-height: var(--lh-display);
+      color: var(--cream);
+    }
+
+    .not-found__text {
+      margin-block-start: var(--space-2);
+      max-inline-size: 44ch;
+      color: var(--cream);
+    }
+
+    .not-found__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-2) var(--space-3);
+      margin-block-start: var(--space-3);
+    }
+
+    .not-found__home {
+      font-size: var(--fs-h2);
+      font-weight: var(--fw-h2);
+      letter-spacing: var(--tracking-h2);
+      line-height: var(--lh-heading);
+    }
+
+    .not-found__alt {
+      color: var(--cream);
+      text-decoration-line: underline;
+    }
+  }
+</style>

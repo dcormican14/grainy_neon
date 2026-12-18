@@ -1,0 +1,51 @@
+---
+/**
+ * Case-study pages: one per non-draft entry in the `projects` collection.
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import DocumentLayout from '../../layouts/DocumentLayout.astro';
+import ProjectCaseStudy from '../../modules/ProjectCaseStudy/ProjectCaseStudy.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return projects.map((project, i) => {
+    const next = projects[(i + 1) % projects.length];
+    return {
+      params: { slug: project.id },
+      props: {
+        project,
+        next: next && next.id !== project.id ? { title: next.data.title, href: `/projects/${next.id}` } : undefined,
+      },
+    };
+  });
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next?: { title: string; href: string };
+}
+
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+---
+
+<DocumentLayout title={`${data.title}: case study · Dylan Cormican`} description={data.summary} railVariant="case-study">
+  <ProjectCaseStudy
+    title={data.title}
+    summary={data.summary}
+    role={data.role}
+    year={data.year}
+    stack={data.stack}
+    status={data.status}
+    links={data.links}
+    outcome={data.outcome}
+    art={data.art}
+    colorway={data.colorway ?? data.order % 4}
+    next={next}
+  >
+    <Content />
+  </ProjectCaseStudy>
+</DocumentLayout>

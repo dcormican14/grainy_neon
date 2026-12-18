@@ -1,0 +1,67 @@
+@layer modules {
+  .resume-download {
+    /* Theming hooks */
+    --resume-download-accent: var(--rust-light);
+
+    display: grid;
+    grid-template-columns: var(--grid-columns);
+    column-gap: var(--grid-gutter);
+    align-items: baseline;
+    padding-inline: var(--page-margin-start) var(--page-margin-end);
+  }
+
+  .resume-download__label,
+  .resume-download__note {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: var(--tt-meta);
+    line-height: var(--lh-meta);
+    color: var(--stone);
+  }
+
+  .resume-download__label {
+    grid-column: var(--col-meta);
+    margin-block-end: var(--space-1);
+    color: var(--resume-download-accent);
+  }
+
+  .resume-download__actions {
+    grid-column: var(--col-body);
+  }
+
+  .resume-download__pdf {
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-h2);
+    letter-spacing: var(--tracking-h2);
+    line-height: var(--lh-heading);
+    color: var(--resume-download-accent);
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.18em;
+  }
+
+  .resume-download__arrow {
+    display: inline-block;
+    transition: transform 300ms var(--ease-signal);
+  }
+
+  .resume-download__pdf:hover .resume-download__arrow {
+    transform: translateY(0.12em);
+  }
+
+  .resume-download__alt {
+    margin-block-start: var(--space-1);
+    color: var(--cream);
+  }
+
+  .resume-download__note {
+    margin-block-start: var(--space-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .resume-download__arrow {
+      transition: none;
+    }
+  }
+}

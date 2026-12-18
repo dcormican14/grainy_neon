@@ -1,0 +1,57 @@
+---
+/**
+ * Hero: the page's single <h1> (the name), the role line, mono meta and one
+ * big numeral set as a graphic. Section root for `#top` (colorway 0).
+ * See README.md for props, hooks and events.
+ */
+import './hero.css';
+
+interface Props {
+  name: string;
+  role: string;
+  /** Short mono meta items, e.g. location and availability. */
+  meta?: string[];
+  /** Mono line above the name, e.g. "Portfolio · 2026". */
+  kicker?: string;
+  /** A number set at display size as a graphic, with a mono caption. */
+  figure?: { value: string; label: string; spoken?: string };
+  id?: string;
+  colorway?: number;
+}
+
+const { name, role, meta = [], kicker, figure, id = 'top', colorway = 0 } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<section
+  class="hero"
+  id={id}
+  data-section={id}
+  data-colorway={colorway}
+  aria-labelledby={titleId}
+  data-module="hero"
+>
+  {kicker && <p class="hero__kicker" data-reveal>{kicker}</p>}
+  {
+    figure && (
+      <p class="hero__figure" data-reveal>
+        <span class="hero__numeral" aria-hidden="true">{figure.value}</span>
+        <span class="visually-hidden">{figure.spoken ?? figure.value}{' '}</span>
+        <span class="hero__figure-label">{figure.label}</span>
+      </p>
+    )
+  }
+  <h1 class="hero__name" id={titleId} data-hero-name>{name}</h1>
+  <p class="hero__role" data-reveal>{role}</p>
+  {
+    meta.length > 0 && (
+      <ul class="hero__meta" role="list" data-reveal>
+        {meta.map((item) => <li class="hero__meta-item">{item}</li>)}
+      </ul>
+    )
+  }
+</section>
+
+<script>
+  import './hero';
+</script>

@@ -1,0 +1,259 @@
+@layer modules {
+  .contact-block {
+    /* Theming hooks */
+    --contact-block-accent: var(--rust-light);
+    --contact-block-title-size: var(--fs-hero);
+    --contact-block-lead-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+    --contact-block-field-line: var(--stone);
+
+    display: grid;
+    grid-template-columns: var(--grid-columns);
+    grid-auto-flow: row dense;
+    column-gap: var(--grid-gutter);
+    align-items: start;
+    padding-inline: var(--page-margin-start) var(--page-margin-end);
+    /* Clears the mobile rail toggle and the home indicator at the very end. */
+    padding-block-end: calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+
+  .contact-block__kicker,
+  .contact-block__email-label,
+  .contact-block__label,
+  .contact-block__status,
+  .contact-block__links,
+  .contact-block__copy,
+  .contact-block__submit,
+  .contact-block__colophon,
+  .contact-block__form-title {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-meta);
+    letter-spacing: var(--tracking-meta);
+    text-transform: var(--tt-meta);
+    line-height: var(--lh-meta);
+    color: var(--stone);
+  }
+
+  .contact-block__kicker {
+    grid-column: var(--col-opener);
+    margin-block-end: var(--space-2);
+  }
+
+  .contact-block__title {
+    grid-column: var(--col-opener);
+    margin-block-end: var(--space-4);
+    font-size: var(--contact-block-title-size);
+    font-weight: var(--fw-hero);
+    letter-spacing: var(--tracking-hero);
+    line-height: 0.88;
+    color: var(--cream);
+  }
+
+  .contact-block__intro {
+    grid-column: var(--col-body);
+    max-inline-size: 34ch;
+    margin-block-end: var(--space-4);
+    font-size: var(--contact-block-lead-size);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--cream);
+  }
+
+  /* ---- Email + copy ---------------------------------------------------- */
+  .contact-block__email {
+    grid-column: var(--col-body);
+  }
+
+  .contact-block__email-label {
+    margin-block-end: var(--space-1);
+  }
+
+  .contact-block__email-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .contact-block__email-link {
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-h2);
+    letter-spacing: var(--tracking-h2);
+    line-height: var(--lh-heading);
+    color: var(--contact-block-accent);
+    overflow-wrap: anywhere;
+  }
+
+  .contact-block__copy {
+    padding: 0.6rem 0;
+    min-block-size: 44px;
+    border: 0;
+    background: none;
+    color: var(--cream);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+
+  .contact-block__copy:hover {
+    color: var(--contact-block-accent);
+  }
+
+  .contact-block__status {
+    min-block-size: calc(var(--lh-meta) * 1em);
+    margin-block-start: var(--space-1);
+  }
+
+  .contact-block__status[data-state="ok"] {
+    color: var(--cream);
+  }
+
+  .contact-block__status[data-state="error"] {
+    color: var(--contact-block-accent);
+  }
+
+  /* ---- Elsewhere ------------------------------------------------------- */
+  .contact-block__links {
+    grid-column: var(--col-meta);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin-block: var(--space-3) 0;
+  }
+
+  .contact-block__link {
+    color: var(--cream);
+    text-decoration-color: var(--contact-block-accent);
+  }
+
+  .contact-block__link:hover {
+    color: var(--contact-block-accent);
+  }
+
+  /* ---- Form: flat underline fields, no boxes --------------------------- */
+  .contact-block__form {
+    grid-column: var(--col-body);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: var(--space-3) var(--grid-gutter);
+    margin-block-start: var(--space-4);
+  }
+
+  .contact-block__form-title,
+  .contact-block__field--wide,
+  .contact-block__submit-row {
+    grid-column: 1 / -1;
+  }
+
+  .contact-block__form-title {
+    margin-block-end: calc(var(--space-1) * -1);
+  }
+
+  .contact-block__field {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .contact-block__label {
+    color: var(--cream);
+  }
+
+  .contact-block__input {
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding: var(--space-1) 0;
+    border: 0;
+    border-block-end: 1px solid var(--contact-block-field-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--cream);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    transition: border-color 200ms var(--ease-signal);
+  }
+
+  .contact-block__input--area {
+    resize: vertical;
+    min-block-size: 8rem;
+  }
+
+  .contact-block__input:hover {
+    border-block-end-color: var(--cream);
+  }
+
+  .contact-block__input:focus-visible {
+    border-block-end-color: var(--cream);
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .contact-block__input:user-invalid {
+    border-block-end-color: var(--contact-block-accent);
+  }
+
+  .contact-block__submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  /* Small label on a light fill: ink text on --rust-light (architecture doc). */
+  .contact-block__submit {
+    min-block-size: 44px;
+    padding: 0.85rem 1.5rem;
+    border: 0;
+    border-radius: var(--rail-radius);
+    background-color: var(--contact-block-accent);
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 200ms var(--ease-signal);
+  }
+
+  .contact-block__submit:hover {
+    background-color: var(--cream);
+  }
+
+  .contact-block__submit:disabled {
+    cursor: progress;
+    background-color: var(--stone);
+  }
+
+  .contact-block__status--form {
+    flex: 1 1 16rem;
+    margin-block-start: 0;
+  }
+
+  /* ---- Colophon -------------------------------------------------------- */
+  .contact-block__colophon {
+    grid-column: 1 / -1;
+    margin-block-start: var(--space-5);
+  }
+
+  .contact-block__colophon a {
+    color: var(--cream);
+    text-decoration-color: var(--contact-block-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-block__input,
+    .contact-block__submit {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .contact-block__links {
+      flex-direction: column;
+      margin-block-start: 0;
+      padding-block-start: 0.5em;
+    }
+
+    /* Reading column, not --col-wide: columns 10-12 carry the background glow. */
+    .contact-block__colophon {
+      grid-column: var(--col-body);
+    }
+  }
+}

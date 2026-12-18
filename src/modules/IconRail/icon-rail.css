@@ -1,0 +1,319 @@
+/*
+ * IconRail. BEM prefix `.icon-rail`. Theming hooks are the `--icon-rail-*`
+ * custom properties below; they default to tokens.
+ *
+ * Safari: nothing here is a full-width fixed surface. The desktop rail is a
+ * transparent 44 px column, the mobile toggle is one 44 px square and the open
+ * panel is a narrow opaque --ink stack that closes with `display: none`.
+ */
+@layer modules {
+  .icon-rail {
+    --icon-rail-size: var(--rail-size);
+    --icon-rail-radius: var(--rail-radius);
+    --icon-rail-inset: var(--rail-inset);
+    --icon-rail-gap: var(--space-1);
+    --icon-rail-group-gap: var(--space-3);
+    --icon-rail-external-size: calc(var(--icon-rail-size) - 0.5rem);
+    --icon-rail-icon-size: 1.25rem;
+    /* Quiet squares: ink lifted just enough to read as a shape over the shader. */
+    --icon-rail-square: color-mix(in srgb, var(--ink) 92%, var(--cream));
+    --icon-rail-square-hover: color-mix(in srgb, var(--ink) 86%, var(--cream));
+    --icon-rail-icon: var(--stone);
+    --icon-rail-icon-hover: var(--cream);
+    --icon-rail-active: var(--rust);
+    --icon-rail-active-icon: var(--cream);
+    --icon-rail-label-color: var(--cream);
+    --icon-rail-panel-bg: var(--ink);
+  }
+
+  .icon-rail__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--icon-rail-gap);
+  }
+
+  .icon-rail__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    border-radius: var(--icon-rail-radius);
+    color: var(--icon-rail-icon);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .icon-rail__square {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--icon-rail-size);
+    block-size: var(--icon-rail-size);
+    border-radius: var(--icon-rail-radius);
+    background-color: var(--icon-rail-square);
+    transition:
+      background-color 160ms var(--ease-signal),
+      color 160ms var(--ease-signal);
+  }
+
+  .icon-rail__icon {
+    inline-size: var(--icon-rail-icon-size);
+    block-size: var(--icon-rail-icon-size);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icon-rail__item--external {
+    --icon-rail-size: var(--icon-rail-external-size);
+    --icon-rail-icon-size: 1.125rem;
+    --icon-rail-radius: calc(var(--rail-radius) - 2px);
+  }
+
+  .icon-rail__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    color: var(--icon-rail-label-color);
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-meta);
+    letter-spacing: var(--tracking-meta);
+    line-height: var(--lh-meta);
+    text-transform: var(--tt-meta);
+    white-space: nowrap;
+  }
+
+  .icon-rail__label-icon {
+    inline-size: 0.9em;
+    block-size: 0.9em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (hover: hover) {
+    .icon-rail__item:hover {
+      color: var(--icon-rail-icon-hover);
+    }
+
+    .icon-rail__item:hover .icon-rail__square {
+      background-color: var(--icon-rail-square-hover);
+    }
+  }
+
+  .icon-rail__item:focus-visible {
+    color: var(--icon-rail-icon-hover);
+  }
+
+  .icon-rail__item:focus-visible .icon-rail__square {
+    background-color: var(--icon-rail-square-hover);
+  }
+
+  /* Active section: rust fill. aria-current is the source of truth. */
+  .icon-rail__item[aria-current="true"],
+  .icon-rail__item--active {
+    color: var(--icon-rail-active-icon);
+  }
+
+  .icon-rail__item[aria-current="true"] .icon-rail__square,
+  .icon-rail__item--active .icon-rail__square {
+    background-color: var(--icon-rail-active);
+  }
+
+  /* -------------------------------------------------------------------------
+   * Desktop: fixed left column, vertically centred, no background strip.
+   * ----------------------------------------------------------------------- */
+  @media (min-width: 768px) {
+    .icon-rail {
+      position: fixed;
+      z-index: var(--z-rail);
+      inset-block: 0;
+      inset-inline-start: max(var(--icon-rail-inset), env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      inline-size: var(--icon-rail-size);
+      /* The column spans the viewport height; only the squares take pointer input. */
+      pointer-events: none;
+    }
+
+    .icon-rail__toggle {
+      display: none;
+    }
+
+    /* The panel is a popover on mobile; on desktop it is always-on, in-flow content. */
+    .icon-rail__panel {
+      position: static;
+      inset: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--icon-rail-group-gap);
+      inline-size: auto;
+      block-size: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: visible;
+      background: none;
+      color: inherit;
+      pointer-events: auto;
+    }
+
+    .icon-rail__list {
+      align-items: center;
+    }
+
+    .icon-rail__item {
+      gap: 0;
+    }
+
+    /* Label slides out to the right on hover and keyboard focus. */
+    .icon-rail__label {
+      position: absolute;
+      inset-inline-start: calc(100% + 0.625rem);
+      inset-block-start: 50%;
+      padding: 0.375rem 0.625rem;
+      border-radius: calc(var(--rail-radius) - 4px);
+      background-color: var(--ink);
+      /* Feathered ink edge instead of a hard chip where it crosses page text. */
+      box-shadow: 0 0 0.75rem 0.375rem var(--ink);
+      opacity: 0;
+      translate: -0.5rem -50%;
+      pointer-events: none;
+      transition:
+        opacity 140ms var(--ease-signal),
+        translate 260ms var(--ease-signal);
+    }
+
+    .icon-rail__item:focus-visible .icon-rail__label {
+      opacity: 1;
+      translate: 0 -50%;
+    }
+
+    @media (hover: hover) {
+      .icon-rail__item:hover .icon-rail__label {
+        opacity: 1;
+        translate: 0 -50%;
+      }
+    }
+  }
+
+  /* Short desktop windows: tighten the stack so it still fits. */
+  @media (min-width: 768px) and (max-height: 460px) {
+    .icon-rail {
+      --icon-rail-gap: 0.25rem;
+      --icon-rail-group-gap: var(--space-2);
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+   * Mobile: one toggle square bottom-left; the stack opens upward.
+   * ----------------------------------------------------------------------- */
+  @media (max-width: 767.98px) {
+    .icon-rail__toggle {
+      position: fixed;
+      z-index: var(--z-rail);
+      inset-block-end: calc(var(--icon-rail-inset) + env(safe-area-inset-bottom));
+      inset-inline-start: calc(var(--icon-rail-inset) + env(safe-area-inset-left));
+      display: grid;
+      place-items: center;
+      inline-size: var(--icon-rail-size);
+      block-size: var(--icon-rail-size);
+      padding: 0;
+      border: 0;
+      border-radius: var(--icon-rail-radius);
+      background-color: var(--icon-rail-square);
+      color: var(--icon-rail-icon-hover);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-rail__icon--close {
+      display: none;
+    }
+
+    .icon-rail__toggle[aria-expanded="true"] .icon-rail__icon--menu {
+      display: none;
+    }
+
+    .icon-rail__toggle[aria-expanded="true"] .icon-rail__icon--close {
+      display: block;
+    }
+
+    /* Closed: display none (UA popover rule, repeated for the no-popover fallback). */
+    .icon-rail__panel {
+      display: none;
+      position: fixed;
+      inset: auto;
+      inset-block-end: calc(var(--icon-rail-inset) + env(safe-area-inset-bottom) + var(--icon-rail-size) + var(--space-1));
+      inset-inline-start: calc(var(--icon-rail-inset) + env(safe-area-inset-left) - var(--space-1));
+      max-inline-size: min(16rem, calc(100vw - 2 * var(--icon-rail-inset)));
+      max-block-size: calc(100dvh - var(--icon-rail-size) - 3 * var(--icon-rail-inset) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      margin: 0;
+      padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+      border: 0;
+      border-radius: calc(var(--icon-rail-radius) + var(--space-1));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background-color: var(--icon-rail-panel-bg);
+      /* Feathered edge: page text fades out under the panel instead of being cut.
+         A shadow is not a background colour, so Safari never samples it. */
+      box-shadow: 0 0 3rem 1.5rem var(--icon-rail-panel-bg);
+      /* ...but not downward over the toggle square (the panel sits in the top layer). */
+      clip-path: inset(-6rem -6rem 0 -6rem);
+      color: inherit;
+    }
+
+    .icon-rail__panel:is(:popover-open, [data-open]) {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        opacity 160ms var(--ease-signal),
+        translate 240ms var(--ease-signal);
+    }
+
+    @starting-style {
+      .icon-rail__panel:is(:popover-open, [data-open]) {
+        opacity: 0;
+        translate: 0 var(--dissolve-distance);
+      }
+    }
+
+    .icon-rail__list--external {
+      --icon-rail-gap: 0.25rem;
+    }
+
+    /* The external squares line up with the 44 px column. */
+    .icon-rail__item--external .icon-rail__square {
+      margin-inline: calc((var(--rail-size) - var(--icon-rail-external-size)) / 2);
+    }
+
+    .icon-rail__item--external {
+      gap: calc(var(--space-2) - (var(--rail-size) - var(--icon-rail-external-size)) / 2);
+    }
+
+    .icon-rail__item {
+      padding-inline-end: var(--space-1);
+    }
+
+    .icon-rail__item[aria-current="true"] .icon-rail__label {
+      color: var(--rust-light);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-rail__square,
+    .icon-rail__label,
+    .icon-rail__panel:is(:popover-open, [data-open]) {
+      transition: none;
+    }
+  }
+}

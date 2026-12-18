@@ -1,0 +1,46 @@
+---
+/**
+ * Loader: the first-visit loading screen. Server-rendered as the FIRST element
+ * in <body>, decorative (aria-hidden), opaque --ink. Hidden by CSS without JS
+ * and on repeat visits (html.loaded). See README.md.
+ */
+import './loader.css';
+
+interface Props {
+  /** Name shown in display type (DocumentLayout passes profile.name). */
+  name: string;
+}
+
+const { name } = Astro.props;
+
+const signals = [
+  { id: 'shader', label: 'shader' },
+  { id: 'fonts', label: 'fonts' },
+  { id: 'assets', label: 'assets' },
+] as const;
+---
+
+<div class="loader" data-module="loader" aria-hidden="true">
+  <div class="loader__inner">
+    <p class="loader__name" data-loader-name>{name}</p>
+    <p class="loader__readout">
+      <span class="loader__status" data-loader-status>initializing</span>
+      {
+        signals.map((signal) => (
+          <>
+            <span class="loader__sep">·</span>
+            <span class="loader__signal" data-loader-signal={signal.id} data-state="pending">
+              <span class="loader__signal-label" data-loader-signal-label>{signal.label}</span>
+              <span class="loader__signal-mark" />
+            </span>
+          </>
+        ))
+      }
+    </p>
+  </div>
+</div>
+
+<script>
+  import { initLoader } from './loader';
+  initLoader();
+</script>

@@ -1,0 +1,127 @@
+---
+/**
+ * IconRail: the site navigation. A vertical stack of icon squares fixed to the
+ * left edge on desktop; a single toggle square bottom-left on mobile that opens
+ * the same stack upward as a popover. See README.md.
+ */
+import './icon-rail.css';
+import { DEFAULT_ITEMS, ICONS, iconFor, type RailItem } from './items';
+
+interface Props {
+  /** `home` scrolls in-page; `case-study` adds a back arrow and links to `/#id`. */
+  variant?: 'home' | 'case-study';
+  /** Replaces the default section items (Home, About, Projects, Experience, Contact). */
+  items?: readonly RailItem[];
+  /** External profile links, shown small at the bottom of the rail. */
+  github?: string;
+  linkedin?: string;
+  /** Target of the case-study back arrow. */
+  backHref?: string;
+}
+
+const { variant = 'home', items = DEFAULT_ITEMS, github, linkedin, backHref = '/' } = Astro.props;
+
+const prefix = variant === 'home' ? '' : '/';
+const links = items.map((item) => ({
+  id: item.id,
+  label: item.label,
+  href: item.href ?? `${prefix}#${item.id}`,
+  svg: iconFor(item),
+}));
+
+type ExternalLink = { label: string; href: string | undefined; svg: string };
+const candidates: ExternalLink[] = [
+  { label: 'GitHub', href: github, svg: ICONS.github },
+  { label: 'LinkedIn', href: linkedin, svg: ICONS.linkedin },
+];
+const external = candidates.filter((link): link is ExternalLink & { href: string } => Boolean(link.href));
+
+const panelId = 'icon-rail-panel';
+---
+
+<nav
+  class:list={['icon-rail', `icon-rail--${variant}`]}
+  data-module="icon-rail"
+  data-variant={variant}
+  aria-label="Sections"
+>
+  <button
+    type="button"
+    class="icon-rail__toggle"
+    data-icon-rail-toggle
+    popovertarget={panelId}
+    aria-controls={panelId}
+    aria-label="Section menu"
+  >
+    <svg class="icon-rail__icon icon-rail__icon--menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ICONS.menu} />
+    <svg class="icon-rail__icon icon-rail__icon--close" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ICONS.close} />
+  </button>
+
+  <div class="icon-rail__panel" id={panelId} popover data-icon-rail-panel>
+    <ul class="icon-rail__list" role="list">
+      {
+        variant === 'case-study' && (
+          <li class="icon-rail__entry">
+            <a class="icon-rail__item icon-rail__item--back" href={backHref} aria-label="Back to home" data-icon-rail-link>
+              <span class="icon-rail__square">
+                <svg class="icon-rail__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ICONS.back} />
+              </span>
+              <span class="icon-rail__label" data-icon-rail-label>Back</span>
+            </a>
+          </li>
+        )
+      }
+      {
+        links.map((link) => (
+          <li class="icon-rail__entry">
+            <a
+              class="icon-rail__item"
+              href={link.href}
+              aria-label={link.label}
+              data-icon-rail-link
+              data-icon-rail-item
+              data-target={link.id}
+            >
+              <span class="icon-rail__square">
+                <svg class="icon-rail__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={link.svg} />
+              </span>
+              <span class="icon-rail__label" data-icon-rail-label>{link.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      external.length > 0 && (
+        <ul class="icon-rail__list icon-rail__list--external" role="list">
+          {external.map((link) => (
+            <li class="icon-rail__entry">
+              <a
+                class="icon-rail__item icon-rail__item--external"
+                href={link.href}
+                target="_blank"
+                rel="noopener"
+                aria-label={`${link.label} (opens in a new tab)`}
+                data-icon-rail-link
+              >
+                <span class="icon-rail__square">
+                  <svg class="icon-rail__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={link.svg} />
+                </span>
+                <span class="icon-rail__label" data-icon-rail-label>
+                  {link.label}
+                  <svg class="icon-rail__label-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ICONS.external} />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</nav>
+
+<script>
+  import { initIconRail } from './icon-rail';
+  initIconRail();
+</script>
